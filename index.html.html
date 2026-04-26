@@ -1,0 +1,1304 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/yX4sq851PhIUGOS07NfX47TKTV3yhIzh/f6d088fa-f972-4551-9255-26854f6e01d9/files/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mecânico Rural IA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --verde-escuro: #0a1f14;
+            --verde-medio: #143727;
+            --verde-claro: #1e4d35;
+            --verde-destaque: #2d8a56;
+            --verde-neon: #3cb371;
+            --preto: #050505;
+            --preto-suave: #0f0f0f;
+            --cinza-escuro: #1c1c1e;
+            --cinza-medio: #2c2c2e;
+            --cinza-claro: #8e8e93;
+            --amarelo: #f5a623;
+            --amarelo-claro: #ffc043;
+            --amarelo-queimado: #e8961a;
+            --branco: #f2f2f7;
+            --branco-puro: #ffffff;
+            --vermelho: #e74c3c;
+            --verde-sucesso: #2ecc71;
+            --azul: #3498db;
+            --laranja: #e67e22;
+            --roxo: #9b59b6;
+            --sombra-card: 0 8px 32px rgba(0,0,0,0.6);
+            --sombra-btn: 0 6px 20px rgba(245,166,35,0.4);
+            --raio: 20px;
+            --raio-sm: 14px;
+            --transicao: 0.3s cubic-bezier(0.25,0.8,0.25,1.2);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            letter-spacing: -0.2px;
+            overflow: hidden;
+        }
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            background: var(--preto-suave);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .app-header {
+            background: linear-gradient(160deg, #0d2818 0%, #1b4d34 50%, #0f2a1b 100%);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+            min-height: 60px;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--amarelo), var(--amarelo-queimado));
+            border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: 900; color: #1a1a1a;
+            box-shadow: 0 4px 16px rgba(245,166,35,0.4);
+        }
+        .header-title { color: var(--branco-puro); font-weight: 800; font-size: 1.1rem; }
+        .header-subtitle { color: var(--amarelo-claro); font-size: 0.65rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .header-btn {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            color: var(--branco-puro); width: 38px; height: 38px; border-radius: 50%;
+            cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+            transition: var(--transicao);
+        }
+        .header-btn:active { background: rgba(255,255,255,0.2); transform: scale(0.95); }
+        .badge-dot { position: relative; }
+        .badge-dot::after {
+            content: ''; position: absolute; top: 4px; right: 4px;
+            width: 8px; height: 8px; background: var(--amarelo); border-radius: 50%;
+            border: 2px solid #0d2818; box-shadow: 0 0 8px rgba(245,166,35,0.6);
+        }
+        .ia-status {
+            background: linear-gradient(135deg, #1a3a5c, #1e4d6e);
+            color: #93c5fd; font-size: 0.65rem; padding: 4px 14px;
+            text-align: center; font-weight: 600; flex-shrink: 0; letter-spacing: 0.3px;
+        }
+        .ia-status.conectado { background: linear-gradient(135deg, #0f3d24, #1a5c3a); color: #6ee7b7; }
+        .main-content { flex: 1; overflow-y: auto; padding: 18px; background: var(--preto-suave); -webkit-overflow-scrolling: touch; }
+        .screen { display: none; animation: fadeSlideIn 0.35s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes logoGlow { 0%,100% { transform: rotate(0deg); opacity: 0.4; } 50% { transform: rotate(180deg); opacity: 0.9; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .bottom-nav {
+            background: var(--preto); display: flex; justify-content: space-around;
+            align-items: center; padding: 10px 6px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0; z-index: 100; backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            cursor: pointer; color: var(--cinza-claro); transition: var(--transicao);
+            padding: 12px 16px; border-radius: 18px; font-size: 0.75rem; font-weight: 700;
+            min-width: 64px; text-align: center; background: transparent; border: none; outline: none;
+            letter-spacing: 0.3px;
+        }
+        .nav-item .nav-icon { font-size: 1.8rem; transition: var(--transicao); }
+        .nav-item.active {
+            color: var(--amarelo); background: rgba(245,166,35,0.15);
+            transform: translateY(-3px); box-shadow: 0 4px 12px rgba(245,166,35,0.15);
+        }
+        .nav-item:active { transform: scale(0.94); }
+
+        .card {
+            background: var(--cinza-escuro); border-radius: var(--raio); padding: 18px;
+            margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: var(--sombra-card); position: relative;
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-title { color: var(--branco-puro); font-weight: 700; font-size: 0.95rem; }
+        .card-badge { font-size: 0.65rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; letter-spacing: 0.3px; }
+        .badge-alta    { background: #4a1515; color: #ff8a8a; border: 1px solid #ff4d4d; }
+        .badge-media   { background: #4a3515; color: #ffd68a; border: 1px solid #ffb84d; }
+        .badge-baixa   { background: #153a1a; color: #8aff8a; border: 1px solid #4dff4d; }
+        .badge-info    { background: #152a4a; color: #8ac4ff; border: 1px solid #4d9fff; }
+        .badge-success { background: #153a1a; color: #8aff8a; border: 1px solid #4dff4d; }
+        .badge-pendente{ background: #4a3515; color: #ffd68a; border: 1px solid #ffb84d; }
+        .card-text { color: var(--cinza-claro); font-size: 0.82rem; line-height: 1.5; }
+        .tag {
+            display: inline-block; background: rgba(245,166,35,0.15); color: var(--amarelo-claro);
+            padding: 4px 10px; border-radius: 14px; font-size: 0.68rem; font-weight: 600;
+            margin: 2px 4px 2px 0; border: 1px solid rgba(245,166,35,0.3);
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 14px 22px; border-radius: 18px; font-weight: 700; font-size: 0.8rem;
+            cursor: pointer; border: none; transition: var(--transicao); outline: none;
+            letter-spacing: 0.3px; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn:active { transform: scale(0.96); filter: brightness(1.1); }
+        .btn-primary  { background: linear-gradient(135deg, var(--amarelo), var(--amarelo-queimado)); color: #1a1a1a; box-shadow: var(--sombra-btn); }
+        .btn-outline  { background: transparent; border: 2px solid var(--verde-destaque); color: var(--verde-neon); }
+        .btn-sm       { padding: 8px 16px; font-size: 0.72rem; border-radius: 14px; }
+        .btn-xs       { padding: 5px 12px; font-size: 0.68rem; border-radius: 12px; }
+        .btn-block    { width: 100%; justify-content: center; }
+        .btn-danger   { background: var(--vermelho); color: #fff; }
+        .btn-success  { background: var(--verde-sucesso); color: #fff; }
+        .btn-whatsapp { background: #25D366; color: #fff; }
+        .btn-blue     { background: var(--azul); color: #fff; }
+        .btn-laranja  { background: var(--laranja); color: #fff; }
+        .btn-roxo     { background: var(--roxo); color: #fff; }
+        .btn-voice {
+            background: var(--verde-medio); color: #fff; border-radius: 50%;
+            width: 48px; height: 48px; padding: 0; font-size: 1.2rem;
+            box-shadow: 0 4px 16px rgba(45,106,79,0.5);
+        }
+        .btn-voice.listening { background: var(--vermelho); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0.4);} 50%{box-shadow:0 0 0 10px rgba(231,76,60,0);} }
+
+        .input-field {
+            width: 100%; padding: 14px 18px; border-radius: var(--raio-sm);
+            border: 2px solid var(--cinza-medio); background: var(--preto);
+            color: var(--branco-puro); font-size: 0.88rem; outline: none;
+            font-family: inherit; margin-bottom: 10px;
+        }
+        .input-field:focus { border-color: var(--amarelo); box-shadow: 0 0 0 4px rgba(245,166,35,0.1); }
+        textarea.input-field { resize: vertical; min-height: 80px; }
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23f5a623'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+        .dash-card {
+            background: var(--cinza-escuro); border-radius: var(--raio); padding: 16px 10px;
+            text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.04);
+            transition: var(--transicao); display: flex; flex-direction: column;
+            align-items: center; gap: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        .dash-card:active { border-color: var(--amarelo); transform: translateY(-2px); }
+        .dash-icon  { font-size: 2rem; }
+        .dash-label { color: var(--branco-puro); font-weight: 600; font-size: 0.72rem; }
+        .dash-count { color: var(--amarelo-claro); font-weight: 800; font-size: 0.8rem; }
+        .section-title {
+            color: var(--branco-puro); font-weight: 800; font-size: 1rem;
+            margin: 18px 0 10px; display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: ''; width: 5px; height: 20px;
+            background: linear-gradient(180deg, var(--amarelo), var(--amarelo-queimado));
+            border-radius: 3px; box-shadow: 0 0 12px rgba(245,166,35,0.5);
+        }
+        .list-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px;
+            background: var(--cinza-escuro); border-radius: var(--raio-sm);
+            margin-bottom: 8px; cursor: pointer; border: 1px solid rgba(255,255,255,0.03);
+            transition: var(--transicao);
+        }
+        .list-item:active { background: var(--cinza-medio); }
+        .list-icon {
+            width: 44px; height: 44px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; flex-shrink: 0;
+        }
+        .icon-trator       { background: linear-gradient(135deg, #1b4332, #2d6a4f); color: #86efac; }
+        .icon-pulverizador { background: linear-gradient(135deg, #1e3a5f, #2c5282); color: #93c5fd; }
+        .list-info    { flex: 1; }
+        .list-name    { color: var(--branco-puro); font-weight: 700; font-size: 0.9rem; }
+        .list-detail  { color: var(--cinza-claro); font-size: 0.72rem; margin-top: 2px; }
+        .delete-btn {
+            background: rgba(231,76,60,0.2); border: none; color: #ff6b6b;
+            font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 8px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 200;
+            display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-sheet {
+            background: var(--cinza-escuro); width: 92%; max-width: 400px;
+            border-radius: 24px; padding: 20px; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+        }
+        /* FIX 1 — botão fechar */
+        .modal-close-btn {
+            position: absolute; top: 14px; right: 14px;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            color: var(--branco-puro); width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-size: 1rem; display: flex; align-items: center;
+            justify-content: center; transition: var(--transicao); line-height: 1; z-index: 10;
+        }
+        .modal-close-btn:active { background: rgba(231,76,60,0.3); }
+        .modal-title { color: var(--branco-puro); font-weight: 800; font-size: 1.1rem; margin-bottom: 16px; text-align: center; padding-right: 32px; }
+
+        .result-block {
+            background: var(--preto); border-radius: var(--raio); padding: 16px; margin-top: 12px;
+            border-left: 4px solid var(--amarelo); box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .result-block.gemini-block { border-left-color: #7c3aed; }
+        .gemini-spinner {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(124,58,237,0.3); border-top-color: #7c3aed;
+            border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+        }
+
+        .toast {
+            position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+            background: var(--verde-destaque); color: #fff; padding: 10px 22px;
+            border-radius: 30px; font-weight: 700; z-index: 300; opacity: 0;
+            transition: all 0.35s; pointer-events: none; box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <div class="ia-status local" id="iaStatusBar">🧠 IA Local (offline)</div>
+    <header class="app-header">
+        <div class="header-left">
+            <div class="header-logo">⚙️</div>
+            <div>
+                <div class="header-title">Mecânico Rural IA</div>
+                <div class="header-subtitle">Inteligência mecânica para o agro</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn badge-dot" onclick="navigateTo('alertas')">🔔</button>
+        </div>
+    </header>
+
+    <div class="main-content" id="mainContent">
+
+        <!-- DASHBOARD -->
+        <div class="screen active" id="screen-dashboard">
+            <div style="margin-bottom:14px;">
+                <span style="color:var(--cinza-claro);font-size:0.8rem;">👋 Bem-vindo de volta,</span>
+                <span style="color:#fff;font-weight:800;font-size:1rem;display:block;">Mecânico</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:16px;">
+                <div class="dash-card" onclick="navigateTo('diagnostico')"><span class="dash-icon">🧠</span><span class="dash-label">Diagnóstico</span></div>
+                <div class="dash-card" onclick="navigateTo('maquinas')"><span class="dash-icon">🚜</span><span class="dash-label">Máquinas</span><span class="dash-count" id="countMaquinas">0</span></div>
+                <div class="dash-card" onclick="navigateTo('clientes')"><span class="dash-icon">👨‍🌾</span><span class="dash-label">Clientes</span><span class="dash-count" id="countClientes">0</span></div>
+                <div class="dash-card" onclick="navigateTo('agenda')"><span class="dash-icon">📅</span><span class="dash-label">Agenda</span><span class="dash-count" id="countAgenda">0</span></div>
+                <div class="dash-card" onclick="navigateTo('historico')"><span class="dash-icon">📋</span><span class="dash-label">Histórico</span></div>
+                <div class="dash-card" onclick="navigateTo('recibo')"><span class="dash-icon">🧾</span><span class="dash-label">Recibo</span></div>
+                <div class="dash-card" onclick="navigateTo('pecas')"><span class="dash-icon">🔩</span><span class="dash-label">Peças</span></div>
+                <div class="dash-card" onclick="navigateTo('basedados')"><span class="dash-icon">📚</span><span class="dash-label">Base IA</span></div>
+                <div class="dash-card" onclick="navigateTo('config')"><span class="dash-icon">⚙️</span><span class="dash-label">Config</span></div>
+            </div>
+            <div class="section-title">📊 Resumo Rápido</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-around;text-align:center;">
+                    <div><span style="color:#fff;font-weight:800;font-size:1.3rem;" id="resumoMaquinas">0</span><br><span style="color:var(--cinza-claro);font-size:0.7rem;">Máquinas</span></div>
+                    <div><span style="color:#fff;font-weight:800;font-size:1.3rem;" id="resumoManutencoes">0</span><br><span style="color:var(--cinza-claro);font-size:0.7rem;">Manutenções</span></div>
+                    <div><span style="color:var(--amarelo);font-weight:800;font-size:1.3rem;" id="resumoAgenda">0</span><br><span style="color:var(--cinza-claro);font-size:0.7rem;">Agenda</span></div>
+                </div>
+            </div>
+            <div style="margin-top:18px;text-align:center;padding:16px;background:linear-gradient(135deg,#1a3a2a 0%,#0d2818 100%);border:2px solid var(--amarelo);border-radius:24px;box-shadow:0 8px 32px rgba(0,0,0,0.5);position:relative;overflow:hidden;">
+                <div style="position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(245,166,35,0.08) 0%,transparent 70%);animation:logoGlow 4s ease-in-out infinite;"></div>
+                <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+                    <div style="background:linear-gradient(135deg,var(--amarelo),var(--amarelo-queimado));border-radius:18px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 20px rgba(245,166,35,0.5);flex-shrink:0;">🔧</div>
+                    <div style="text-align:left;">
+                        <div style="font-size:1.1rem;font-weight:900;color:var(--branco-puro);letter-spacing:1px;">MECÂNICO</div>
+                        <div style="font-size:0.95rem;font-weight:700;color:var(--amarelo);letter-spacing:2px;">ADEMIR QUEIROZ</div>
+                        <div style="margin-top:4px;width:50px;height:3px;background:linear-gradient(90deg,var(--amarelo),transparent);"></div>
+                        <div style="font-size:0.6rem;font-weight:500;color:var(--cinza-claro);letter-spacing:1px;text-transform:uppercase;">Especialista em Máquinas Agrícolas</div>
+                    </div>
+                </div>
+                <div style="position:absolute;bottom:6px;right:10px;font-size:0.45rem;color:rgba(255,255,255,0.3);">DESDE 2010</div>
+            </div>
+        </div>
+
+        <!-- DIAGNÓSTICO -->
+        <div class="screen" id="screen-diagnostico">
+            <h3 style="color:#fff;margin-bottom:12px;">🧠 Diagnóstico IA</h3>
+            <textarea class="input-field" id="diagnosticoTexto" placeholder="Descreva o problema da máquina... (ex: trator perdendo potência e fumaça preta)"></textarea>
+            <div style="display:flex;gap:8px;margin:10px 0;">
+                <button class="btn btn-primary" onclick="analisarDiagnostico()">🔍 Analisar</button>
+                <button class="btn btn-voice" id="btnVoice" onclick="toggleVoice()">🎤</button>
+            </div>
+            <div id="resultadoDiagnostico"></div>
+        </div>
+
+        <!-- BASE DE DADOS -->
+        <div class="screen" id="screen-basedados">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="color:#fff;">📚 Base IA</h3>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalBase()">+ Adicionar</button>
+            </div>
+            <input type="text" class="input-field" id="buscaBase" placeholder="Buscar..." oninput="renderizarBase()">
+            <div id="listaBase"></div>
+        </div>
+
+        <!-- MÁQUINAS -->
+        <div class="screen" id="screen-maquinas">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="color:#fff;">🚜 Máquinas</h3>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalMaquina()">+ Adicionar</button>
+            </div>
+            <div class="grid-2" style="margin:10px 0;">
+                <button class="btn btn-outline btn-sm" onclick="filtrarMaquinas('todos')">Todos</button>
+                <button class="btn btn-outline btn-sm" onclick="filtrarMaquinas('trator')">Trator</button>
+                <button class="btn btn-outline btn-sm" onclick="filtrarMaquinas('colheitadeira')">Colheitadeira</button>
+                <button class="btn btn-outline btn-sm" onclick="filtrarMaquinas('pulverizador')">Pulverizador</button>
+                <button class="btn btn-outline btn-sm" onclick="filtrarMaquinas('plantadeira')">Plantadeira</button>
+            </div>
+            <div id="listaMaquinas"></div>
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="screen" id="screen-historico">
+            <h3 style="color:#fff;margin-bottom:12px;">📋 Histórico</h3>
+            <div id="listaHistorico"></div>
+        </div>
+
+        <!-- RECIBO -->
+        <div class="screen" id="screen-recibo">
+            <h3 style="color:#fff;margin-bottom:12px;">🧾 Recibo</h3>
+            <select class="input-field" id="recCliente"></select>
+            <select class="input-field" id="recMaquina"><option value="">— Máquina —</option></select>
+            <input type="date" class="input-field" id="recData">
+            <textarea class="input-field" id="recDescricao" placeholder="Serviço..."></textarea>
+            <input type="number" class="input-field" id="recValor" placeholder="Valor R$" step="0.01">
+            <input type="text" class="input-field" id="recPecas" placeholder="Peças">
+            <button class="btn btn-primary btn-block" onclick="gerarRecibo()">📄 Gerar e Salvar PDF</button>
+            <div id="reciboAcoes" style="display:none;margin-top:12px;">
+                <div id="reciboBanner" style="background:linear-gradient(135deg,#0f3d24,#1a5c3a);border:1px solid #2ecc71;border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;">
+                    <div style="font-size:2rem;flex-shrink:0;">✅</div>
+                    <div>
+                        <div style="color:#fff;font-weight:700;font-size:0.9rem;">PDF salvo no dispositivo!</div>
+                        <div id="reciboNomeArquivo" style="color:#6ee7b7;font-size:0.75rem;margin-top:2px;"></div>
+                        <div id="reciboInstrucao" style="color:#a7f3d0;font-size:0.7rem;margin-top:4px;"></div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="compartilharRecibo()">💚 WhatsApp</button>
+                    <button class="btn btn-blue btn-sm" style="flex:1;" onclick="salvarNovamente()">💾 Salvar de novo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PEÇAS -->
+        <div class="screen" id="screen-pecas">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="color:#fff;">🔩 Peças</h3>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalPeca()">+ Adicionar</button>
+            </div>
+            <input type="text" class="input-field" id="buscaPeca" placeholder="Buscar..." oninput="filtrarPecas()">
+            <div id="listaPecas"></div>
+        </div>
+
+        <!-- ALERTAS -->
+        <div class="screen" id="screen-alertas">
+            <h3 style="color:#fff;margin-bottom:12px;">⏰ Revisões</h3>
+            <div id="listaAlertas"></div>
+        </div>
+
+        <!-- CLIENTES -->
+        <div class="screen" id="screen-clientes">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="color:#fff;">👨‍🌾 Clientes</h3>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalCliente()">+ Adicionar</button>
+            </div>
+            <div id="listaClientes"></div>
+        </div>
+
+        <!-- AGENDA -->
+        <div class="screen" id="screen-agenda">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="color:#fff;">📅 Agenda</h3>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalAgendamento()">+ Agendar</button>
+            </div>
+            <div id="listaAgenda"></div>
+        </div>
+
+        <!-- CONFIG -->
+        <div class="screen" id="screen-config">
+            <h3 style="color:#fff;margin-bottom:12px;">⚙️ Configurações</h3>
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">🔑 API Gemini</div>
+                <p style="color:var(--cinza-claro);font-size:0.75rem;margin-bottom:10px;">Cole sua chave da API Google AI Studio para ativar o diagnóstico com IA avançada.</p>
+                <input type="password" class="input-field" id="apiKeyInput" placeholder="AIza...">
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-primary btn-sm" onclick="salvarApiKey()">💾 Salvar</button>
+                    <button class="btn btn-outline btn-sm" onclick="removerApiKey()">🗑️ Remover</button>
+                    <button class="btn btn-blue btn-sm" onclick="testarApiKey()">🔌 Testar</button>
+                </div>
+            </div>
+            <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="limparDados()">🗑️ Limpar Todos os Dados</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" data-screen="dashboard"   onclick="navigateTo('dashboard')"><span class="nav-icon">🏠</span>Início</button>
+        <button class="nav-item" data-screen="diagnostico"        onclick="navigateTo('diagnostico')"><span class="nav-icon">🧠</span>Diagnóstico</button>
+        <button class="nav-item" data-screen="maquinas"           onclick="navigateTo('maquinas')"><span class="nav-icon">🚜</span>Máquinas</button>
+        <button class="nav-item" data-screen="agenda"             onclick="navigateTo('agenda')"><span class="nav-icon">📅</span>Agenda</button>
+        <button class="nav-item" data-screen="recibo"             onclick="navigateTo('recibo')"><span class="nav-icon">🧾</span>Recibo</button>
+    </nav>
+</div>
+
+<!-- ===== MODAIS (FIX 1: todos com botão X fechar) ===== -->
+
+<div class="modal-overlay" id="modalMaquina">
+    <div class="modal-sheet">
+        <button class="modal-close-btn" onclick="fecharModal('modalMaquina')">✕</button>
+        <h3 class="modal-title">🚜 Máquina</h3>
+        <input class="input-field" id="maqMarca"        placeholder="Marca">
+        <input class="input-field" id="maqModelo"       placeholder="Modelo">
+        <input class="input-field" id="maqAno"          placeholder="Ano"   type="number">
+        <input class="input-field" id="maqHoras"        placeholder="Horas" type="number">
+        <select class="input-field" id="maqCategoria">
+            <option value="trator">Trator</option>
+            <option value="colheitadeira">Colheitadeira</option>
+            <option value="pulverizador">Pulverizador</option>
+            <option value="plantadeira">Plantadeira</option>
+        </select>
+        <input class="input-field" id="maqProprietario" placeholder="Proprietário">
+        <input type="hidden" id="maqEditIndex" value="-1">
+        <button class="btn btn-primary btn-block" onclick="salvarMaquina()">Salvar</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalCliente">
+    <div class="modal-sheet">
+        <button class="modal-close-btn" onclick="fecharModal('modalCliente')">✕</button>
+        <h3 class="modal-title">👨‍🌾 Cliente</h3>
+        <input class="input-field" id="cliNome"         placeholder="Nome">
+        <input class="input-field" id="cliPropriedade"  placeholder="Propriedade">
+        <input class="input-field" id="cliTelefone"     placeholder="Telefone">
+        <input class="input-field" id="cliLocalizacao"  placeholder="Localização">
+        <input type="hidden" id="cliEditIndex" value="-1">
+        <button class="btn btn-primary btn-block" onclick="salvarCliente()">Salvar</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalAgendamento">
+    <div class="modal-sheet">
+        <button class="modal-close-btn" onclick="fecharModal('modalAgendamento')">✕</button>
+        <h3 class="modal-title">📅 Agendamento</h3>
+        <input type="date" class="input-field" id="agdData">
+        <input type="time" class="input-field" id="agdHora" value="08:00">
+        <select class="input-field" id="agdCliente"></select>
+        <select class="input-field" id="agdMaquina"><option value="">— Nenhuma —</option></select>
+        <textarea class="input-field" id="agdObservacoes" placeholder="Observações"></textarea>
+        <input type="hidden" id="agdEditIndex" value="-1">
+        <button class="btn btn-primary btn-block" onclick="salvarAgendamento()">Salvar</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalPeca">
+    <div class="modal-sheet">
+        <button class="modal-close-btn" onclick="fecharModal('modalPeca')">✕</button>
+        <h3 class="modal-title">🔩 Peça</h3>
+        <input class="input-field" id="pecaCodigo"  placeholder="Código">
+        <input class="input-field" id="pecaNome"    placeholder="Nome">
+        <input class="input-field" id="pecaTipo"    placeholder="Tipo">
+        <input class="input-field" id="pecaModelo"  placeholder="Máquina Compatível">
+        <input class="input-field" id="pecaPreco"   placeholder="Preço" type="number" step="0.01">
+        <input class="input-field" id="pecaLocal"   placeholder="Local de compra">
+        <input type="hidden" id="pecaEditIndex" value="-1">
+        <button class="btn btn-primary btn-block" onclick="salvarPeca()">Salvar</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalBase">
+    <div class="modal-sheet">
+        <button class="modal-close-btn" onclick="fecharModal('modalBase')">✕</button>
+        <h3 class="modal-title">📚 Base IA</h3>
+        <input class="input-field"    id="baseSintomas"  placeholder="Sintomas separados por vírgula">
+        <input class="input-field"    id="baseMaquina"   placeholder="Máquina (opcional)">
+        <input class="input-field"    id="baseCategoria" placeholder="Categoria">
+        <textarea class="input-field" id="baseCausas"    placeholder="Causas separadas por |"></textarea>
+        <input class="input-field"    id="baseProbs"     placeholder="Probabilidades: alta|média|baixa">
+        <textarea class="input-field" id="baseSolucoes"  placeholder="Soluções separadas por |"></textarea>
+        <input class="input-field"    id="basePecas"     placeholder="Peças separadas por |">
+        <input type="hidden" id="baseEditIndex" value="-1">
+        <button class="btn btn-primary btn-block" onclick="salvarBase()">Salvar</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== ESTADO ====================
+const STATE_KEY = 'mecanico_rural_ia_data';
+let appState = { maquinas:[], historico:[], clientes:[], agenda:[], pecas:[], baseConhecimento:[], apiKey:'' };
+
+const baseInicial = [{"id":"MF-ENG-001","sintomas":"superaquecimento do motor, temperatura acima 100c, vapor do radiador, perda de potencia, alerta vermelho painel, modo de emergencia ativado, eng_temp_001, e232, 3510","maquina":"Massey Ferguson — MF 5650, MF 5670, MF 5690, MF 7240...","categoria":"🔥 [Massey Ferguson] Motor — Superaquecimento do motor","causas":["radiador entupido por poeira e palha","bomba dagua com selo danificado","valvula termostatica travada fechada","nivel liquido refrigerante baixo","correia da ventoinha rompida","embreagem viscosa da ventoinha com defeito"],"probs":["alta","alta","media","alta","media","media"],"solucoes":["limpar radiador ar comprimido sentido contrario","trocar bomba dagua","trocar valvula termostatica","completar liquido refrigerante","trocar correia ventoinha"],"pecas":["Bomba d'água (AGCO-WP-5650)","Válvula termostática (AGCO-VT-882)","Correia da ventoinha/bomba (AGCO-BLT-ARF-001)","Embreagem viscosa da ventoinha (AGCO-VFC-200)","Tampa do radiador (AGCO-RC-014)"],"severidade":"critico","tempoEstimado":"3-6h","codigosErro":["ENG_TEMP_001 — Temperatura do motor acima do limite","E232 — Temperatura do líquido de arrefecimento crítica","3510 — Superaquecimento — proteção ativada"],"manutencaoPreventiva":["daily","weekly","every 500h"]},{"id":"MF-ENG-002","sintomas":"fumaça preta excessiva, fumaca preta escapamento, perda de forca, consumo alto, cheiro diesel queimado, eng_air_002, e211","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Motor — Fumaça preta excessiva","causas":["filtro ar saturado","bico injetor desregulado","turbo danificado","combustivel contaminado","intercooler obstruido"],"probs":["alta","media","media","media","baixa"],"solucoes":["trocar filtro ar","limpar ou trocar injetores","revisar turbo","trocar filtros combustivel"],"pecas":["Filtro de ar primário (AGCO-FA-909)","Filtro de ar secundário (AGCO-FA-909S)","Turbocompressor (AGCO-TB-100)","Kit bicos injetores (AGCO-INJ-KIT-001)"],"severidade":"alto","tempoEstimado":"2-4h","codigosErro":["ENG_AIR_002 — Restrição no filtro de ar","E211 — Pressão de boost abaixo do esperado"],"manutencaoPreventiva":[]},{"id":"MF-ENG-003","sintomas":"motor não parte ou parte com dificuldade, motor nao gira, motor gira nao pega, fumaca branca no frio, alerta bateria, d129, d130","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Motor — Motor não parte ou parte com dificuldade","causas":["bateria descarregada ou sulfatada","combustivel com ar no sistema","motor de partida defeituoso","filtro combustivel entupido","aquecedores cold start queimados"],"probs":["alta","media","media","media","media"],"solucoes":["carregar ou trocar bateria","purgar sistema combustivel","trocar filtros combustivel","trocar motor partida"],"pecas":["Bateria 12V 180Ah (AGCO-BAT-180)","Motor de partida (AGCO-START-001)","Aquecedor de admissão (AGCO-CS-HT-001)","Filtro de combustível (AGCO-FC-001)"],"severidade":"alto","tempoEstimado":"1-4h","codigosErro":["D129 — Tensão de bateria muito alta","D130 — Tensão de bateria muito baixa"],"manutencaoPreventiva":[]},{"id":"MF-ENG-004","sintomas":"válvula de controle de injeção (icv) com defeito — mf 9790, motor desligando em operacao, perda brusca potencia, codigo falha injecao, 9790-icv-001","maquina":"Massey Ferguson — MF 9790, MF 9690","categoria":"[Massey Ferguson] Motor — Válvula de controle de injeção (ICV) com defeito — MF 9790","causas":["valvula ICV travada ou defeituosa"],"probs":["alta"],"solucoes":["substituir valvula ICV"],"pecas":["Válvula de controle de injeção ICV (AGCO-ICV-9790)"],"severidade":"critico","tempoEstimado":"3-5h","codigosErro":["9790-ICV-001 — Injection Control Valve — falha mecânica ou elétrica"],"manutencaoPreventiva":[]},{"id":"MF-CUT-001","sintomas":"navalha quebrando ou travando, barulho metalico plataforma, vibracao no corte, facas quebradas, perda de grao na frente","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Sistema Corte — Navalha quebrando ou travando","causas":["facas gastas ou quebradas","contra facas desgastadas","objeto estranho pedra no corte","folga navalha incorreta"],"probs":["alta","alta","media","media"],"solucoes":["trocar facas","trocar contra facas","ajustar folga navalha"],"pecas":["Jogo de facas da navalha (48 pçs) (AGCO-KNFE-SET-001)","Jogo de contra-facas (AGCO-CFKNFE-001)","Sapatas de desgaste da navalha (AGCO-BBAR-KNFE-001)"],"severidade":"alto","tempoEstimado":"1-3h","codigosErro":[],"manutencaoPreventiva":[]},{"id":"MF-CUT-002","sintomas":"molinete com dedos quebrados / velocidade irregular, queda grao na frente, barulho impacto molinete, embuchamento na entrada","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Sistema Corte — Molinete com dedos quebrados / velocidade irregular","causas":["dedos de borracha quebrados","velocidade molinete alta demais","altura molinete incorreta"],"probs":["alta","media","media"],"solucoes":["trocar dedos quebrados","ajustar velocidade molinete","ajustar altura molinete"],"pecas":["Dedos do molinete (20 unid.) (AGCO-REEL-FIN-20)","Rolamento eixo do molinete (AGCO-BRG-REEL-001)"],"severidade":"medio","tempoEstimado":"1-2h","codigosErro":[],"manutencaoPreventiva":[]},{"id":"MF-THR-001","sintomas":"embuchamento do rotor / cilindro trilhador, maquina para bruscamente, ruido trancamento rotor, alarme travamento painel, thr_blck_001","maquina":"Massey Ferguson — MF 5650, MF 5650 SR, MF 5670, MF 9790...","categoria":"[Massey Ferguson] Sistema Trilha — Embuchamento do rotor / cilindro trilhador","causas":["velocidade avanco alta","concavo muito fechado","cultura umida acima 20 percent","ponta estreita do rotor MF5650SR"],"probs":["alta","alta","media","alta"],"solucoes":["remover embuchamento manualmente","abrir concavo","reduzir rpm rotor","reduzir velocidade avanco","kit rotor ampliado para 5650SR"],"pecas":["Varetas/raspar do rotor (jogo) (AGCO-ROTOR-BAR-KIT)","Côncavo trilhador (AGCO-CONC-001)","Correia do rotor (AGCO-BELT-ROTOR-001)","Kit de rotor ampliado MF 5650 SR (AGCO-ROTOR-KIT-SR-001)"],"severidade":"critico","tempoEstimado":"1-4h","codigosErro":["THR_BLCK_001 — Rotor bloqueado — parada emergência"],"manutencaoPreventiva":[]},{"id":"MF-THR-002","sintomas":"alto índice de grão partido, grao partido no tanque acima 2 percent, excesso material partido peneiras","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Sistema Trilha — Alto índice de grão partido","causas":["rotacao rotor muito alta","concavo muito fechado","grao muito seco abaixo 12 percent"],"probs":["alta","alta","media"],"solucoes":["reduzir rotacao rotor","aumentar abertura concavo","ajustar horario colheita"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"MF-SEP-001","sintomas":"peneiras entupindo / perda excessiva pela traseira, perda excessiva traseira, grao sujo no tanque, vibracoes peneiras","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Sistema Separacao Limpeza — Peneiras entupindo / perda excessiva pela traseira","causas":["abertura peneiras incorreta","material verde umido","ventilacao insuficiente","laminas peneira deformadas"],"probs":["alta","media","media","media"],"solucoes":["ajustar abertura peneiras","aumentar velocidade ventilador","limpar peneiras"],"pecas":["Peneira superior completa (AGCO-SIEVE-TOP-001)","Peneira inferior completa (AGCO-SIEVE-BOT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"MF-HYD-001","sintomas":"perda de pressão hidráulica, plataforma lenta, direcao pesada, levantamento fraco, vazamento oleo hidraulico, hyd_press_002, hyd_temp_003","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Hidraulico — Perda de pressão hidráulica","causas":["bomba hidraulica desgastada","filtro hidraulico saturado","nivel oleo hidraulico baixo","valvula alivio desregulada"],"probs":["alta","alta","alta","media"],"solucoes":["completar oleo hidraulico","trocar filtro hidraulico","trocar bomba","ajustar valvula alivio"],"pecas":["Bomba hidráulica (AGCO-HP-565)","Filtro hidráulico (AGCO-HF-001)","Válvula de alívio (AGCO-RLV-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":["HYD_PRESS_002 — Baixa pressão hidráulica","HYD_TEMP_003 — Temperatura do óleo hidráulico alta"],"manutencaoPreventiva":[]},{"id":"MF-BELT-001","sintomas":"rompimento de correia em operação, parada brusca de sistema, barulho de estouro, fumaca por atrito","maquina":"Massey Ferguson — todos","categoria":"🔥 [Massey Ferguson] Correias — Rompimento de correia em operação","causas":["correia com horas excessivas","tensionamento incorreto","polia desalinhada","roldana tensao com rolamento travado"],"probs":["alta","media","media","media"],"solucoes":["trocar correia","verificar alinhamento polias","trocar roldanas defeituosas"],"pecas":["Correia do rotor (AGCO-BELT-ROTOR-001)","Correia da plataforma (AGCO-BELT-PLAT-001)","Correia do ventilador (AGCO-BELT-FAN-001)","Roldana de tensão (jogo) (AGCO-IDLER-SET-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"MF-BRG-001","sintomas":"rolamento superaquecendo, cheiro de queimado, fumaca, barulho metalico, vibracao, temperatura acima 95c, brg_temp_hot","maquina":"Massey Ferguson — todos","categoria":"🔥 [Massey Ferguson] Rolamentos — Rolamento superaquecendo","causas":["falta de lubrificacao","entrada de poeira no vedador","excesso de horas sem troca"],"probs":["alta","media","media"],"solucoes":["parar imediatamente","trocar rolamento","relubrificar todos os pontos","limpar palha da area"],"pecas":["Rolamento eixo do rotor (AGCO-BRG-900)","Rolamento eixo do ventilador (AGCO-BRG-FAN-001)","Rolamento eixo do molinete (AGCO-BRG-REEL-001)","Graxa Mobilux EP2 (1kg) (AGCO-GRS-EP2-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":["BRG_TEMP_HOT — Temperatura de rolamento crítica — parada imediata"],"manutencaoPreventiva":[]},{"id":"MF-ELE-001","sintomas":"painel reiniciando / alertas falsos, painel reiniciando, alertas falsos, sistemas parando sem motivo, falha can bus, d121, d122, 0.0.30, 0.1.4a, elec_volt_003","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Eletrico — Painel reiniciando / alertas falsos","causas":["alternador com tensao instavel","aterramento oxidado","bateria sulfatada","chicote com fio partido"],"probs":["alta","media","media","media"],"solucoes":["trocar alternador","limpar aterramentos","trocar bateria","reparar chicote"],"pecas":["Alternador 24V/100A (AGCO-ALT-565)","Bateria 12V 180Ah (AGCO-BAT-180)","Kit reparo de chicote (AGCO-WIRE-KIT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":["D121 — Tensão do alternador muito alta","D122 — Tensão do alternador muito baixa","0.0.30 — Problema de tensão de carregamento do alternador"],"manutencaoPreventiva":[]},{"id":"MF-FUEL-001","sintomas":"combustível contaminado com água, perda potencia progressiva, filtro saturando rapido, motor falhando, agua no separador","maquina":"Massey Ferguson — todos","categoria":"[Massey Ferguson] Combustivel — Combustível contaminado com água","causas":["abastecimento com diesel contaminado","condensacao tanque armazenagem longa"],"probs":["alta","alta"],"solucoes":["drenar tanque","trocar filtros combustivel","purgar sistema","adicionar aditivo diesel"],"pecas":["Filtro de combustível primário (AGCO-FC-001)","Filtro de combustível secundário (AGCO-FC-002)","Separador de água (AGCO-WS-FC-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-ENG-001","sintomas":"superaquecimento do motor, temperatura acima 100c, vapor radiador, potencia reduzida, alerta painel, desligamento automatico, 9001.09, spn 110 fmi 0, spn 110 fmi 16","maquina":"John Deere — todos","categoria":"🔥 [John Deere] Motor — Superaquecimento do motor","causas":["radiador de arrefecimento entupido palha e poeira","bomba dagua danificada","valvula termostatica defeituosa","liquido refrigerante baixo ou contaminado","correia da bomba dagua rompida","vazamento na junta de cabecote"],"probs":["alta","alta","media","media","media","baixa"],"solucoes":["limpar radiador","trocar bomba dagua","trocar valvula termostatica","completar refrigerante","verificar junta cabecote"],"pecas":["Bomba d'água (JD-RE505980)","Válvula termostática (JD-RE63944)","Tampa do radiador (JD-RE62376)","Correia da ventoinha (JD-AH215303)","Jogo de mangueiras do radiador (JD-HOSE-KIT-ENR)"],"severidade":"critico","tempoEstimado":"3-6h","codigosErro":["9001.09 — Temperatura do líquido de arrefecimento acima do limite","SPN 110 FMI 0 — Temperatura do motor — nível 1 de alarme","SPN 110 FMI 16 — Temperatura do motor acima do limite crítico"],"manutencaoPreventiva":["daily","every 500h"]},{"id":"JD-ENG-002","sintomas":"fumaça preta excessiva / perda de potência, fumaca preta escapamento, perda forca, consumo excessivo, restricao filtro ar, spn 102 fmi 1, spn 91 fmi 3, jd-scr-001","maquina":"John Deere — todos","categoria":"[John Deere] Motor — Fumaça preta excessiva / perda de potência","causas":["filtro ar saturado","turbocompressor com defeito","injetores desgastados","sistema EGR com depositos tier4","AdBlue SCR com defeito modelos tier4"],"probs":["alta","media","media","baixa","baixa"],"solucoes":["trocar filtro ar","revisar turbo","testar injetores","limpar sistema EGR SCR"],"pecas":["Filtro de ar primário (JD-RE62966)","Filtro de ar secundário (JD-RE62967)","Turbocompressor (JD-RE524960)","Kit de injetores (JD-RE544575)","Filtro de AdBlue (Tier 4) (JD-ADBLUE-FLT-001)"],"severidade":"alto","tempoEstimado":"2-5h","codigosErro":["SPN 102 FMI 1 — Pressão de turbo abaixo do limite","SPN 91 FMI 3 — Sensor do pedal acelerador — tensão alta","JD-SCR-001 — Sistema SCR/AdBlue com falha — potência limitada"],"manutencaoPreventiva":[]},{"id":"JD-ENG-003","sintomas":"motor não parte — s780 e s770, motor nao gira ao acionar partida, display operacional mas motor nao responde, spn 190 fmi 8, ecu-start-001","maquina":"John Deere — JD S770, JD S780, JD S790","categoria":"[John Deere] Motor — Motor não parte — S780 e S770","causas":["sensor posicao virabrequim com falha","rele de partida com defeito","bateria descarregada ou cabo oxidado","modulo de controle com software desatualizado"],"probs":["media","media","alta","baixa"],"solucoes":["verificar bateria e cabos","trocar sensor posicao virabrequim","atualizar software ECM via Service Advisor","trocar rele partida"],"pecas":["Sensor de posição do virabrequim (JD-RE338220)","Relé de partida (JD-AR97872)","Bateria 12V 1000CCA (JD-TY25909)"],"severidade":"alto","tempoEstimado":"","codigosErro":["SPN 190 FMI 8 — Sinal do sensor de velocidade do motor irregular","ECU-START-001 — Falha no circuito de acionamento da partida"],"manutencaoPreventiva":[]},{"id":"JD-CUT-001","sintomas":"navalha com facas quebrando / travamento, barulho metalico, vibracao plataforma, perda grao na frente, facas quebradas","maquina":"John Deere — todos","categoria":"[John Deere] Sistema Corte Plataforma — Navalha com facas quebrando / travamento","causas":["facas desgastadas","pedra ou objeto estranho","ajuste folga incorreto"],"probs":["alta","media","media"],"solucoes":["trocar facas quebradas","ajustar folga navalha","verificar contra facas"],"pecas":["Jogo facas navalha (48 pçs) (JD-HXE36649)","Seção de contra-faca (JD-AH215526)","Mola de navalha (JD-HXE36650)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-CUT-002","sintomas":"esteira alimentadora (feeder house) — corrente desgastada ou travando, embuchamento frequente alimentacao, barulho pancadas esteira, corrente esticada visivelmente","maquina":"John Deere — todos","categoria":"[John Deere] Sistema Corte Plataforma — Esteira alimentadora (feeder house) — corrente desgastada ou travando","causas":["corrente feeder house desgastada","patins de desgaste gastos","tensionamento incorreto","eixo traseiro com rolamento com defeito"],"probs":["alta","media","media","media"],"solucoes":["substituir corrente feeder house","inverter corrente se dentro do limite","trocar patins"],"pecas":["Corrente do feeder house (JD-AH208601)","Patins de desgaste do feeder house (JD-AH215302)","Sensor velocidade eixo traseiro feeder house (JD-RE338221)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-CUT-003","sintomas":"acelerador de alimentação (feed accelerator) gerando excesso de finos, excesso de grao partido e finos no tanque, perda de qualidade do grao colhido","maquina":"John Deere — JD 9650 STS, JD 9750 STS, JD S560, JD S660...","categoria":"[John Deere] Sistema Corte Plataforma — Acelerador de alimentação (feed accelerator) gerando excesso de finos","causas":["velocidade do feed accelerator muito alta","barras do feed accelerator lisas gastas"],"probs":["alta","media"],"solucoes":["instalar kit de reducao velocidade feed accelerator","usar barras lisas no place das agressivas","reduzir velocidade de avanco"],"pecas":["Kit de redução de velocidade do feed accelerator (JD-BH81720)","Barras lisas do feed accelerator (JD-AH216338)"],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-THR-001","sintomas":"perda excessiva pelo rotor (rotor loss) — problema clássico sts, alto indice de grao pela traseira, rotor nao consegue separar a plena capacidade, finos e graos inteiros no palhal","maquina":"John Deere — JD 9650 STS, JD 9750 STS, JD 9760 STS, JD 9870 STS...","categoria":"[John Deere] Sistema Trilha Rotor — Perda excessiva pelo rotor (rotor loss) — problema clássico STS","causas":["concavo de fio fino inadequado para a cultura","maquina operando abaixo da capacidade nominal","velocidade rotor nao otimizada","vanes defletores do rotor na posicao errada"],"probs":["alta","media","media","media"],"solucoes":["instalar concavo de fio largo third party estes all states","usar defletores traseiros swept back paddles","manter maquina acima 70 percent carga para separacao eficiente","ajustar vanes rotor","instalar disruptores estes no rotor"],"pecas":["Côncavo de fio largo (large wire concave) (JD-AH139455)","Paletas traseiras swept-back (JD-BH82175)","Barras de trilhagem do rotor (jogo) (JD-AH142115)","Disruptores de rotor (aftermarket Estes) (THIRD-PARTY-ESTES-DISR)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-THR-002","sintomas":"embuchamento do rotor, maquina parando bruscamente, alarme travamento rotor, correia rotor patinando, jd-rotor-blk","maquina":"John Deere — todos","categoria":"[John Deere] Sistema Trilha Rotor — Embuchamento do rotor","causas":["velocidade avanco excessiva","cultura umida acima 20 percent","concavo fechado demais"],"probs":["alta","alta","media"],"solucoes":["remover embuchamento manualmente com reversao","abrir concavo","reduzir velocidade avanco"],"pecas":["Barras do côncavo trilhador (JD-AH139455)","Correia do rotor (JD-H219332)"],"severidade":"critico","tempoEstimado":"","codigosErro":["JD-ROTOR-BLK — Rotor bloqueado — parada de emergência"],"manutencaoPreventiva":[]},{"id":"JD-SEP-001","sintomas":"peneiras entupindo / perda excessiva, perda excessiva traseira, grao com impurezas, peneiras visivelmente entupidas","maquina":"John Deere — todos","categoria":"[John Deere] Sistema Separacao Limpeza — Peneiras entupindo / perda excessiva","causas":["abertura peneiras incorreta","velocidade ventilador baixa","cultura muito umida ou verde"],"probs":["alta","media","media"],"solucoes":["ajustar peneiras por cultura","aumentar ventilacao","reduzir velocidade avanco"],"pecas":["Peneira superior John Deere (JD-AH205207)","Peneira inferior John Deere (JD-AH205208)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-HYD-001","sintomas":"falha na bomba hidrostática prodrive (s680 / s690), maquina nao se desloca, ruido alto no sistema de tracao, oleo hidraulico aquecendo rapidamente, codigo de falha transmissao, jd-hyd-trans-001, spn 8407 fmi 31","maquina":"John Deere — JD S680, JD S690, JD S770, JD S780","categoria":"[John Deere] Hidraulico — Falha na bomba hidrostática ProDrive (S680 / S690)","causas":["bomba hidrostata prodrive com defeito interno","contaminacao do circuito hidrostato","filtro de carga do hidrostato saturado"],"probs":["alta","media","media"],"solucoes":["trocar bomba hidrostata","limpar e trocar oleo do circuito","trocar filtro de carga hidrostato"],"pecas":["Bomba hidrostática ProDrive (JD-RE521189)","Motor hidrostático de tração (JD-RE521190)","Filtro de carga hidrostática (JD-AT300868)","Óleo hidráulico JD HY-GARD (20L) (JD-TY22000)"],"severidade":"critico","tempoEstimado":"6-12h","codigosErro":["JD-HYD-TRANS-001 — Falha no sistema de tração hidrostática ProDrive","SPN 8407 FMI 31 — Código de falha de transmissão — S670/S770"],"manutencaoPreventiva":[]},{"id":"JD-HYD-002","sintomas":"perda de pressão no sistema hidráulico geral, plataforma lenta, direcao pesada, cilindros sem forca","maquina":"John Deere — todos","categoria":"[John Deere] Hidraulico — Perda de pressão no sistema hidráulico geral","causas":["bomba hidraulica principal desgastada","filtro hidraulico saturado","valvula alivio desregulada"],"probs":["alta","alta","media"],"solucoes":["trocar filtro hidraulico","trocar bomba","ajustar valvula alivio"],"pecas":["Filtro hidráulico principal (JD-AT300858)","Bomba hidráulica principal (JD-RE520531)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-BELT-001","sintomas":"correia do rotor / batedor frontal rompendo, parada brusca, barulho estouro, fumaca por atrito antes da ruptura","maquina":"John Deere — todos","categoria":"🔥 [John Deere] Correias — Correia do rotor / batedor frontal rompendo","causas":["correia nova com alta tensao inicial","embuchamento causando sobrecarga","polia desalinhada","roldana tensao com rolamento ruim"],"probs":["media","alta","media","media"],"solucoes":["inspecionar tensao inicial correias novas","verificar alinhamento polias","trocar roldanas defeituosas"],"pecas":["Correia principal do rotor (JD-H219332)","Correia do batedor frontal (beater) (JD-H211696)","Correia da plataforma (JD-AHC15218)","Roldana de tensão (tensioner) (JD-AH215300)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-BRG-001","sintomas":"rolamento de eixo com superaquecimento, cheiro queimado, fumaca local, barulho metalico eixo, vibracao, temperatura acima 95c","maquina":"John Deere — todos","categoria":"🔥 [John Deere] Rolamentos — Rolamento de eixo com superaquecimento","causas":["falta de lubrificacao","vedador danificado entrada poeira","excesso de horas sem troca"],"probs":["alta","media","media"],"solucoes":["parar imediatamente","trocar rolamento","relubrificar","limpar area"],"pecas":["Rolamento eixo do rotor (6308-2RS) (JD-BRG-ROTOR-6308)","Rolamento roda dianteira traseira (JD-BRG-WHEEL-001)","Graxa John Deere HD (400g) (JD-TY6341)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"JD-ELE-001","sintomas":"problemas eletrônicos — painel, sensores e comunicação, painel com alertas erraticos, sistemas parando sem motivo, can bus falhando, falhas em sensores multiplos, ecu 000190.08, jd-gls-001, jd-can-002","maquina":"John Deere — JD S560, JD S660, JD S680, JD S770...","categoria":"[John Deere] Eletrico Eletronico — Problemas eletrônicos — painel, sensores e comunicação","causas":["software ECM desatualizado","aterramento oxidado ou solto","chicote com fio danificado por ratos ou atrito","sensor velocidade grao sujo ou mal posicionado"],"probs":["alta","media","media","media"],"solucoes":["atualizar software via Service Advisor","limpar aterramentos","reparar chicote","calibrar sensores"],"pecas":["Sensor de perda de grão (JD-AH215523)","Sensor velocidade do rotor (JD-RE338222)","Kit de reparo de chicote (JD-WIRE-KIT-001)","Módulo principal (MCM) remanufaturado (JD-MCM-REMAN-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":["ECU 000190.08 — Sinal do sensor de RPM do rotor irregular","JD-GLS-001 — Sensor de perda de grão — sinal fora do padrão","JD-CAN-002 — Falha de comunicação CAN BUS entre módulos"],"manutencaoPreventiva":[]},{"id":"JD-FUEL-001","sintomas":"injetores com falha — s680 (problema documentado), motor falhando cilindros perdendo potencia, codigo de falha de injetor no display, fumaca excessiva, partida dificil, spn 651 fmi 5, spn 652 fmi 5, spn 1637 fmi 31","maquina":"John Deere — JD S680, JD S690, JD S770","categoria":"[John Deere] Combustivel Injecao — Injetores com falha — S680 (problema documentado)","causas":["injetor com folga interna excessiva","combustivel contaminado danificando injetores","pressao de trilho common rail instavel"],"probs":["alta","media","media"],"solucoes":["trocar injetores defeituosos","limpar sistema combustivel","testar pressao trilho common rail"],"pecas":["Kit injetores John Deere PowerTech (JD-RE544575)","Filtro de combustível primário (JD-RE62424)","Filtro de combustível secundário (JD-RE541420)"],"severidade":"critico","tempoEstimado":"","codigosErro":["SPN 651 FMI 5 — Injetor cilindro 1 — circuito aberto","SPN 652 FMI 5 — Injetor cilindro 2 — circuito aberto","SPN 1637 FMI 31 — Pressão do trilho common rail fora do limite"],"manutencaoPreventiva":[]},{"id":"JD-CHOP-001","sintomas":"picador de palha (chopper) desequilibrado ou com facas quebradas, palha saindo sem picamento, vibracao excessiva na traseira, facas picadoras visivelmente quebradas, acumulo de palha em pontos quentes","maquina":"John Deere — todos","categoria":"🔥 [John Deere] Palhaceiro Picador — Picador de palha (chopper) desequilibrado ou com facas quebradas","causas":["facas picadoras quebradas ou desgastadas","desequilibrio do rotor do chopper","correia do chopper frouxa"],"probs":["alta","media","media"],"solucoes":["trocar facas picadoras","rebalancear rotor chopper","ajustar correia"],"pecas":["Kit de facas do picador (chopper knives) (JD-BH82530)","Correia do chopper (JD-AHC15298)"],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-ENG-001","sintomas":"superaquecimento do motor fpt, temperatura acima 100c, vapor radiador, perda potencia, alarme painel, limitacao automatica potencia, nh-eng-temp-01, fpt-3510, spn 110 fmi 0","maquina":"New Holland — todos","categoria":"🔥 [New Holland] Motor — Superaquecimento do motor FPT","causas":["radiador obstruido por palha e poeira","bomba dagua defeituosa","valvula termostatica travada","liquido refrigerante com nivel baixo ou contaminado","correia ou corrente da bomba dagua rompida"],"probs":["alta","alta","media","media","media"],"solucoes":["desligar imediatamente","limpar radiador","trocar bomba dagua","trocar valvula termostatica","completar refrigerante"],"pecas":["Bomba d'água FPT (NH-504065149)","Válvula termostática FPT (NH-504022983)","Tampa do radiador (NH-84158748)","Correia da ventoinha/bomba (NH-84274810)","Jogo de mangueiras do radiador (NH-HOSE-KIT-001)"],"severidade":"critico","tempoEstimado":"3-6h","codigosErro":["NH-ENG-TEMP-01 — Temperatura motor acima do limite — desligar","FPT-3510 — Superaquecimento crítico — proteção ativada","SPN 110 FMI 0 — Temperatura do líquido de arrefecimento — alerta nível 1"],"manutencaoPreventiva":["daily","every 500h"]},{"id":"NH-ENG-002","sintomas":"fumaça preta / perda de potência — sistema fpt, fumaca preta, perda potencia progressiva, consumo alto, restricao filtro ar, nh-turbo-001, nh-scr-001, nh-egr-001","maquina":"New Holland — todos","categoria":"[New Holland] Motor — Fumaça preta / perda de potência — sistema FPT","causas":["filtro ar saturado","combustivel contaminado saturando filtros","turbo com defeito","EGR com depositos entupida tier4","AdBlue SCR com falha tier4"],"probs":["alta","alta","media","media","baixa"],"solucoes":["trocar filtro ar","trocar filtros combustivel","verificar turbo","limpar sistema EGR SCR"],"pecas":["Filtro de ar primário FPT (NH-84158740)","Filtro de ar secundário FPT (NH-84158741)","Turbocompressor FPT (NH-504340177)","Filtro de combustível primário (NH-84157693)","Filtro de combustível secundário (NH-84157694)","Filtro de AdBlue (Tier 4) (NH-ADBLUE-FLT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":["NH-TURBO-001 — Pressão de boost do turbo abaixo do esperado","NH-SCR-001 — Sistema SCR/AdBlue com falha","NH-EGR-001 — Válvula EGR com falha ou entupida"],"manutencaoPreventiva":[]},{"id":"NH-ENG-003","sintomas":"motor fpt com falha de injeção por combustível contaminado, motor falhando cilindros, fumaca excessiva, filtros saturando rapido, codigos injetores no painel","maquina":"New Holland — todos","categoria":"[New Holland] Motor — Motor FPT com falha de injeção por combustível contaminado","causas":["armazenagem ruim diesel com agua ou impurezas","injetores desgastados por abrasao"],"probs":["alta","media"],"solucoes":["drenar tanque limpar sistema","trocar todos filtros combustivel","trocar injetores danificados"],"pecas":["Kit injetores FPT (NH-504374322)","Bomba de alta pressão common rail (NH-504277634)","Filtro combustível primário (NH-84157693)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-CUT-001","sintomas":"navalha com facas quebrando ou desgastadas, barulho metalico plataforma, vibracao no corte, facas quebradas, perda grao frente","maquina":"New Holland — todos","categoria":"[New Holland] Sistema Corte Plataforma — Navalha com facas quebrando ou desgastadas","causas":["facas gastas ou quebradas","contra facas desgastadas","objeto estranho pedra"],"probs":["alta","alta","media"],"solucoes":["trocar facas","trocar contra facas","ajustar folga"],"pecas":["Jogo de facas (48 pçs) (NH-87316607)","Jogo de contra-facas (NH-87316608)","Molas da navalha (NH-87316609)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-CUT-002","sintomas":"correia do variador da bomba hidrostática tc5070/tc5090 frouxa, deslocamento irregular, perda torca no avanco, correia visivelmente frouxa","maquina":"New Holland — NH TC5070, NH TC5090","categoria":"[New Holland] Sistema Corte Plataforma — Correia do variador da bomba hidrostática TC5070/TC5090 frouxa","causas":["correia do variador hidrostato esticada","sistema variador desgastado"],"probs":["alta","media"],"solucoes":["ajustar tensao correia variador conforme manual","trocar correia se desgastada"],"pecas":["Correia do variador bomba hidrostática TC5070/TC5090 (NH-87689502)"],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-THR-001","sintomas":"embuchamento do rotor duplo (série cr), maquina parando bruscamente, alarme rotor travado, correia patinando, nh-rotor-blk","maquina":"New Holland — NH CR7.90, NH CR8.80, NH CR8.90, NH CR9.90...","categoria":"[New Holland] Sistema Trilha Rotor Walker — Embuchamento do rotor duplo (série CR)","causas":["velocidade avanco acima da capacidade","cultura com umidade acima 20 percent","concavo fechado demais"],"probs":["alta","alta","media"],"solucoes":["remover embuchamento","abrir concavo","reduzir rpm rotor","reduzir velocidade avanco"],"pecas":["Barras de trilhagem do rotor (jogo) (NH-84159010)","Côncavo rotor (esquerdo) (NH-84159011)","Côncavo rotor (direito) (NH-84159012)","Correia do rotor (jogo) (NH-BELT-ROTOR-CR-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":["NH-ROTOR-BLK — Rotor bloqueado — parada de emergência"],"manutencaoPreventiva":[]},{"id":"NH-THR-002","sintomas":"perda excessiva pelo rotor (série cr) — rotor loss, alto indice grao no palhal, perda excessiva traseira, sieve losses elevados","maquina":"New Holland — NH CR7.90, NH CR8.90, NH CR9.90, NH CR9090","categoria":"[New Holland] Sistema Trilha Rotor Walker — Perda excessiva pelo rotor (série CR) — rotor loss","causas":["vanes rotor na posicao incorreta","maquina operando abaixo da capacidade necessaria","velocidade rotor nao otimizada"],"probs":["alta","media","media"],"solucoes":["ajustar vanes para posicao intermediaria","manter maquina com carga plena","ajustar velocidade rotor","verificar sapatilha niveladora"],"pecas":["Vanes (defletores) do rotor (NH-ROTOR-VANE-KIT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-THR-003","sintomas":"sacudidores (walkers) com desgaste — série tc e cx, perda de grao pela saida dos sacudidores, grao no palhal excessivo, barulho nos sacudidores","maquina":"New Holland — NH TC5070, NH TC5090, NH CX5.90, NH CX6.90...","categoria":"[New Holland] Sistema Trilha Rotor Walker — Sacudidores (walkers) com desgaste — série TC e CX","causas":["dedos sacudidores desgastados ou quebrados","velocidade sacudidor incorreta","rolamento excêntrico sacudidor com defeito"],"probs":["alta","media","media"],"solucoes":["trocar dedos sacudidores","ajustar rotacao sacudidores","trocar rolamentos excentricos"],"pecas":["Dedos dos sacudidores (jogo) (NH-WALKER-FIN-KIT-001)","Rolamento excêntrico do sacudidor (NH-BRG-WALKER-001)"],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-SEP-001","sintomas":"peneiras entupindo / perda excessiva, perda excessiva traseira, grao sujo no tanque, peneiras entupidas","maquina":"New Holland — todos","categoria":"[New Holland] Sistema Separacao Limpeza — Peneiras entupindo / perda excessiva","causas":["abertura peneiras incorreta","velocidade ventilador baixa","material verde ou palha umida","sapatilha niveladora descalibrada CR Elevation"],"probs":["alta","media","media","media"],"solucoes":["ajustar peneiras","aumentar ventilacao","calibrar sapatilha niveladora Elevation"],"pecas":["Peneira superior NH (NH-87316640)","Peneira inferior NH (NH-87316641)","Atuador da sapatilha niveladora (Elevation) (NH-LEVEL-SHOE-ACT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-HYD-001","sintomas":"sistema hidráulico sem pressão / plataforma não levanta, plataforma nao levanta, direcao pesada, cilindros sem forca, oleo vazando, nh-hyd-001, nh-hyd-temp-001","maquina":"New Holland — todos","categoria":"[New Holland] Hidraulico — Sistema hidráulico sem pressão / plataforma não levanta","causas":["bomba hidraulica desgastada","filtro hidraulico saturado","nivel oleo hidraulico baixo","valvula alivio desregulada ou presa aberta"],"probs":["alta","alta","media","media"],"solucoes":["completar oleo hidraulico","trocar filtro hidraulico","trocar bomba","ajustar valvula alivio"],"pecas":["Bomba hidráulica NH (NH-84158901)","Filtro hidráulico principal (NH-84158902)","Filtro de retorno (NH-84158903)","Óleo hidráulico CNH MAT3525 (20L) (NH-OIL-MAT3525-20L)"],"severidade":"alto","tempoEstimado":"","codigosErro":["NH-HYD-001 — Baixa pressão hidráulica","NH-HYD-TEMP-001 — Temperatura do óleo hidráulico elevada"],"manutencaoPreventiva":[]},{"id":"NH-BELT-001","sintomas":"correia do rotor / sistema de transmissão rompendo, parada brusca sistema, barulho estouro, fumaca atrito","maquina":"New Holland — todos","categoria":"🔥 [New Holland] Correias — Correia do rotor / sistema de transmissão rompendo","causas":["correia com horas excessivas","tensionamento incorreto","polia desalinhada","roldana tensao com rolamento travado"],"probs":["alta","media","media","media"],"solucoes":["trocar correia","verificar alinhamento","trocar roldanas defeituosas"],"pecas":["Correia do rotor CR (NH-BELT-ROTOR-CR-001)","Correia plataforma / feeder house (NH-BELT-FH-001)","Correia ventilador limpeza (NH-BELT-FAN-001)","Roldana de tensão (jogo) (NH-IDLER-SET-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-BRG-001","sintomas":"rolamento superaquecendo, cheiro queimado, fumaca, barulho metalico, temperatura acima 95c","maquina":"New Holland — todos","categoria":"🔥 [New Holland] Rolamentos — Rolamento superaquecendo","causas":["falta lubrificacao","entrada poeira vedador danificado","excesso horas"],"probs":["alta","media","media"],"solucoes":["parar imediatamente","trocar rolamento","relubrificar","limpar area"],"pecas":["Rolamento eixo rotor NH (NH-BRG-ROTOR-001)","Rolamento sacudidores (walker) (NH-BRG-WALKER-001)","Graxa NH Ambra Grease (400g) (NH-AMBRA-GRS-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-ELE-001","sintomas":"falhas elétricas — ambiente polvento e quente, alertas falsos no painel, sistemas parando sem motivo, sensores com leituras erronicas, chicote danificado, nh-alt-001, nh-can-001, nh-sens-001","maquina":"New Holland — todos","categoria":"[New Holland] Eletrico Eletronico — Falhas elétricas — ambiente polvento e quente","causas":["aterramento oxidado ambiente agressivo","chicote com isolamento rachado pelo calor","terminais de conectores com oxidacao","alternador com tensao instavel","bateria sem capacidade suficiente"],"probs":["alta","media","media","media","media"],"solucoes":["limpar e reapertar aterramentos","trocar alternador","reparar chicote","limpar conectores com spray contatos","atualizar firmware via EST"],"pecas":["Alternador NH (NH-84158750)","Bateria 12V 180Ah (NH-BAT-180)","Spray de contatos elétricos (NH-SPRAY-CONTACT-001)","Kit de reparo de chicote (NH-WIRE-KIT-001)"],"severidade":"alto","tempoEstimado":"","codigosErro":["NH-ALT-001 — Tensão do alternador abaixo do limite","NH-CAN-001 — Falha de comunicação CAN BUS","NH-SENS-001 — Sensor com sinal fora do padrão"],"manutencaoPreventiva":[]},{"id":"NH-FUEL-001","sintomas":"combustível contaminado — motor fpt muito sensível, filtros saturando rapidamente, motor falhando, codigos de injecao, agua no separador","maquina":"New Holland — todos","categoria":"[New Holland] Combustivel — Combustível contaminado — motor FPT muito sensível","causas":["diesel contaminado com agua impurezas","AdBlue contaminado ou deteriorado"],"probs":["alta","media"],"solucoes":["drenar tanque completamente","limpar sistema combustivel","trocar todos filtros","trocar AdBlue se contaminado"],"pecas":["Filtro combustível primário (NH-84157693)","Filtro combustível secundário (NH-84157694)","Separador de água (NH-WS-FUEL-001)","Filtro AdBlue (NH-ADBLUE-FLT-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"NH-TRANS-001","sintomas":"transmissão hidrostática com falha (série tc / cx / cr), maquina nao anda ou anda lentamente, vibracao na aceleracao, codigo transmissao painel, nh-trans-001, nh-spd-001","maquina":"New Holland — NH TC5070, NH TC5090, NH CX8090, NH CR9090","categoria":"[New Holland] Transmissao — Transmissão hidrostática com falha (série TC / CX / CR)","causas":["bomba hidrostata desgastada","motor hidrostata com defeito","oleo transmissao contaminado ou baixo","sensor velocidade avanço com defeito"],"probs":["alta","media","media","media"],"solucoes":["trocar oleo transmissao","verificar sensor velocidade","trocar bomba hidrostata"],"pecas":["Bomba hidrostática NH (NH-HYDRO-PUMP-001)","Filtro da transmissão (NH-TRANS-FILT-001)","Sensor de velocidade de avanço (NH-SPD-SEN-001)"],"severidade":"critico","tempoEstimado":"","codigosErro":["NH-TRANS-001 — Falha na transmissão hidrostática","NH-SPD-001 — Sinal do sensor de velocidade de avanço fora do padrão"],"manutencaoPreventiva":[]},{"id":"GSI-FUMACA_PRETA","sintomas":"fumaca preta","maquina":"todas as marcas","categoria":"[Geral] Sintoma: fumaca preta","causas":["filtro ar saturado","turbo danificado","injetor desregulado","EGR entupida"],"probs":["alta","media","media","media"],"solucoes":["Verificar filtro ar saturado","Verificar turbo danificado","Verificar injetor desregulado"],"pecas":["AGCO-FA-909","AGCO-TB-100","JD-RE62966","JD-RE524960"],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-FUMACA_AZUL","sintomas":"fumaca azul","maquina":"todas as marcas","categoria":"[Geral] Sintoma: fumaca azul","causas":["aneis desgastados","turbo com oleo","selos valvulas gastos"],"probs":["alta","media","media"],"solucoes":["Verificar aneis desgastados","Verificar turbo com oleo","Verificar selos valvulas gastos"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-FUMACA_BRANC","sintomas":"fumaca branca","maquina":"todas as marcas","categoria":"[Geral] Sintoma: fumaca branca","causas":["agua no combustivel","head gasket queimada","temperatura fria partida"],"probs":["alta","media","media"],"solucoes":["Verificar agua no combustivel","Verificar head gasket queimada","Verificar temperatura fria partida"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-CHEIRO_QUEIM","sintomas":"cheiro queimado","maquina":"todas as marcas","categoria":"[Geral] Sintoma: cheiro queimado","causas":["rolamento travado","correia em atrito","oleo no escapamento"],"probs":["alta","media","media"],"solucoes":["Verificar rolamento travado","Verificar correia em atrito","Verificar oleo no escapamento"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-VIBRACAO_EXC","sintomas":"vibracao excessiva","maquina":"todas as marcas","categoria":"[Geral] Sintoma: vibracao excessiva","causas":["rolamento desgastado","polia desalinhada","peneiras desbalanceadas","rotor desbalanceado"],"probs":["alta","media","media","media"],"solucoes":["Verificar rolamento desgastado","Verificar polia desalinhada","Verificar peneiras desbalanceadas"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-PERDA_POTENC","sintomas":"perda potencia","maquina":"todas as marcas","categoria":"[Geral] Sintoma: perda potencia","causas":["filtro ar entupido","turbo defeito","bomba injetora ruim","combustivel contaminado","SCR AdBlue falha"],"probs":["alta","media","media","media","media"],"solucoes":["Verificar filtro ar entupido","Verificar turbo defeito","Verificar bomba injetora ruim"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-PLATAFORMA_L","sintomas":"plataforma lenta","maquina":"todas as marcas","categoria":"[Geral] Sintoma: plataforma lenta","causas":["bomba hidraulica desgastada","filtro hidraulico saturado","oleo hidraulico baixo"],"probs":["alta","media","media"],"solucoes":["Verificar bomba hidraulica desgastada","Verificar filtro hidraulico saturado","Verificar oleo hidraulico baixo"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-EMBUCHAMENTO","sintomas":"embuchamento frequente","maquina":"todas as marcas","categoria":"[Geral] Sintoma: embuchamento frequente","causas":["velocidade avanco alta","umidade grao alta","concavo fechado","cultura deitada"],"probs":["alta","media","media","media"],"solucoes":["Verificar velocidade avanco alta","Verificar umidade grao alta","Verificar concavo fechado"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-GRAO_PARTIDO","sintomas":"grao partido","maquina":"todas as marcas","categoria":"[Geral] Sintoma: grao partido","causas":["rotor rapido demais","concavo fechado demais","grao muito seco"],"probs":["alta","media","media"],"solucoes":["Verificar rotor rapido demais","Verificar concavo fechado demais","Verificar grao muito seco"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-PERDA_GRAO_T","sintomas":"perda grao traseira","maquina":"todas as marcas","categoria":"[Geral] Sintoma: perda grao traseira","causas":["peneiras entupidas","ventilador lento","peneiras mal ajustadas","sapatilha niveladora descalibrada"],"probs":["alta","media","media","media"],"solucoes":["Verificar peneiras entupidas","Verificar ventilador lento","Verificar peneiras mal ajustadas"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-BARULHO_META","sintomas":"barulho metalico","maquina":"todas as marcas","categoria":"[Geral] Sintoma: barulho metalico","causas":["rolamento seco","faca quebrada","corrente desgastada","dente engrenagem partido"],"probs":["alta","media","media","media"],"solucoes":["Verificar rolamento seco","Verificar faca quebrada","Verificar corrente desgastada"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-MAQUINA_NAO_","sintomas":"maquina nao anda","maquina":"todas as marcas","categoria":"[Geral] Sintoma: maquina nao anda","causas":["transmissao hidrostatica com defeito","sensor velocidade falha","bateria descarregada"],"probs":["alta","media","media"],"solucoes":["Verificar transmissao hidrostatica com defeito","Verificar sensor velocidade falha","Verificar bateria descarregada"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]},{"id":"GSI-PAINEL_COM_A","sintomas":"painel com alarmes","maquina":"todas as marcas","categoria":"[Geral] Sintoma: painel com alarmes","causas":["alternador com defeito","aterramento oxidado","sensor com falha","CAN BUS interrompido"],"probs":["alta","media","media","media"],"solucoes":["Verificar alternador com defeito","Verificar aterramento oxidado","Verificar sensor com falha"],"pecas":[],"severidade":"medio","tempoEstimado":"","codigosErro":[],"manutencaoPreventiva":[]}];
+
+function carregarEstado() {
+    const saved = localStorage.getItem(STATE_KEY);
+    if (saved) { try { appState = JSON.parse(saved); } catch(e) { inicializarDemo(); } } else { inicializarDemo(); }
+    if (!appState.baseConhecimento || !appState.baseConhecimento.length) appState.baseConhecimento = [...baseInicial];
+    if (!appState.pecas    || !appState.pecas.length)    appState.pecas    = [{ codigo:'FC-450', nome:'Filtro Combustível', tipo:'Filtro', modelo:'John Deere', preco:180, localCompra:'AgroParts' }];
+    if (!appState.clientes || !appState.clientes.length) appState.clientes = [{ nome:'João Silva', propriedade:'Fazenda São João', telefone:'(44) 99999-1234', localizacao:'Estrada Rural' }];
+    if (!appState.maquinas || !appState.maquinas.length) appState.maquinas = [{ marca:'John Deere', modelo:'5078E', ano:2022, horas:2500, categoria:'trator', proprietario:'João Silva', id:Date.now(), ultimaManutencao:'2024-01-15', ultimaRevisaoHoras:2000 }];
+    if (!appState.historico|| !appState.historico.length) appState.historico= [{ maquina:'John Deere 5078E', servico:'Troca óleo', data:'2024-11-15', pecas:'Filtro', custo:850 }];
+    if (!appState.agenda)   appState.agenda = [];
+    // garantir campo ultimaRevisaoHoras em máquinas existentes
+    appState.maquinas.forEach(m => { if (m.ultimaRevisaoHoras === undefined) m.ultimaRevisaoHoras = 0; });
+    atualizarStatusIA(!!appState.apiKey);
+}
+
+function salvarEstado() {
+    localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+    atualizarContadores();
+}
+function inicializarDemo() {}
+
+function atualizarContadores() {
+    document.getElementById('countMaquinas').textContent  = appState.maquinas.length;
+    document.getElementById('countClientes').textContent  = appState.clientes.length;
+    document.getElementById('countAgenda').textContent    = appState.agenda.filter(a=>a.status==='pendente').length;
+    document.getElementById('resumoMaquinas').textContent = appState.maquinas.length;
+    document.getElementById('resumoManutencoes').textContent = appState.historico.length;
+    document.getElementById('resumoAgenda').textContent   = appState.agenda.filter(a=>a.status==='pendente').length;
+}
+
+function atualizarStatusIA(c) {
+    const bar = document.getElementById('iaStatusBar');
+    bar.textContent = c ? '🧠 IA Conectada (Gemini)' : '🧠 IA Local (offline)';
+    bar.classList.toggle('conectado', c);
+}
+
+// ==================== NAVEGAÇÃO ====================
+let currentScreen = 'dashboard';
+function navigateTo(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-'+screen).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const nav = document.querySelector(`.nav-item[data-screen="${screen}"]`);
+    if (nav) nav.classList.add('active');
+    if (screen==='maquinas')   renderizarMaquinas();
+    if (screen==='historico')  renderizarHistorico();
+    if (screen==='pecas')      renderizarPecas();
+    if (screen==='alertas')    renderizarAlertas();
+    if (screen==='clientes')   renderizarClientes();
+    if (screen==='agenda')     renderizarAgenda();
+    if (screen==='basedados')  renderizarBase();
+    if (screen==='recibo')     prepararRecibo();
+    currentScreen = screen;
+}
+
+function mostrarToast(msg, cor) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = cor || 'var(--verde-destaque)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ==================== DIAGNÓSTICO (FIX 2: Gemini integrado) ====================
+async function analisarDiagnostico() {
+    const texto = document.getElementById('diagnosticoTexto').value.trim().toLowerCase();
+    if (!texto || texto.length < 5) { mostrarToast('⚠️ Descreva melhor o problema'); return; }
+
+    // --- análise local ---
+    const resultados = [];
+    appState.baseConhecimento.forEach(entry => {
+        let score = 0;
+        entry.sintomas.split(',').map(s=>s.trim()).forEach(s => { if (s && texto.includes(s)) score += s.length * 3; });
+        if (entry.maquina && texto.includes(entry.maquina.toLowerCase())) score += 10;
+        if (score > 0) resultados.push({ entry, score });
+    });
+    resultados.sort((a,b) => b.score - a.score);
+    const top = resultados.slice(0, 3);
+
+    let html = '';
+    if (top.length) {
+        top.forEach((res, idx) => {
+            const e = res.entry;
+            html += `<div class="result-block"><h4 style="color:var(--amarelo);margin-bottom:8px;">🔍 ${idx+1}. ${e.categoria}</h4>`;
+            if (e.maquina) html += `<p style="color:var(--cinza-claro);font-size:0.78rem;margin-bottom:6px;">🚜 ${e.maquina}</p>`;
+            e.causas.forEach((c,i) => {
+                const prob = e.probs[i] || 'media';
+                html += `<div style="margin:6px 0;padding:8px;background:rgba(255,255,255,0.03);border-radius:8px;">
+                    <span class="card-badge badge-${prob}">${prob.toUpperCase()}</span>
+                    <span style="color:#fff;margin-left:6px;">${c}</span>
+                    <p style="color:var(--cinza-claro);font-size:0.78rem;margin-top:4px;">🛠️ ${e.solucoes[i]||'Verificar'}</p>
+                    ${e.pecas[i]?`<span class="tag">${e.pecas[i]}</span>`:''}
+                </div>`;
+            });
+            html += `</div>`;
+        });
+        html += `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="salvarDiagnostico()">💾 Salvar no Histórico</button>`;
+    } else {
+        html = '<div class="result-block"><h4>🤔 Não encontrado na base local</h4><p style="color:var(--cinza-claro);margin-top:6px;">Adicione este problema na Base de Conhecimento ou use a IA Gemini.</p></div>';
+    }
+
+    document.getElementById('resultadoDiagnostico').innerHTML = html;
+
+    // --- FIX 2: chamada real ao Gemini se API Key configurada ---
+    if (appState.apiKey) {
+        const geminiDiv = document.createElement('div');
+        geminiDiv.className = 'result-block gemini-block';
+        geminiDiv.innerHTML = `<h4 style="color:#a78bfa;margin-bottom:6px;"><span class="gemini-spinner"></span>Consultando Gemini IA...</h4>`;
+        document.getElementById('resultadoDiagnostico').appendChild(geminiDiv);
+
+        try {
+            const prompt = `Você é um mecânico especialista em máquinas agrícolas (tratores, colheitadeiras, pulverizadores, plantadeiras).
+O mecânico relatou o seguinte problema: "${texto}"
+
+Responda em português, de forma direta e prática:
+1. Diagnóstico mais provável (2-3 linhas)
+2. Causas possíveis (lista com • )
+3. Soluções recomendadas (lista com • )
+4. Peças que podem precisar de troca
+
+Seja objetivo e técnico.`;
+
+            const resp = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${appState.apiKey}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                }
+            );
+
+            if (!resp.ok) {
+                const err = await resp.json();
+                throw new Error(err.error?.message || `HTTP ${resp.status}`);
+            }
+
+            const data = await resp.json();
+            const resposta = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta.';
+            const formatado = resposta.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            geminiDiv.innerHTML = `
+                <h4 style="color:#a78bfa;margin-bottom:10px;">🤖 Análise Gemini IA</h4>
+                <div style="color:var(--branco);font-size:0.84rem;line-height:1.6;">${formatado}</div>
+                <div style="margin-top:8px;font-size:0.68rem;color:var(--cinza-claro);">Powered by Google Gemini 1.5 Flash</div>`;
+        } catch (e) {
+            geminiDiv.innerHTML = `<h4 style="color:#f87171;">⚠️ Erro Gemini</h4><p style="color:var(--cinza-claro);font-size:0.8rem;margin-top:4px;">${e.message}</p><p style="color:var(--cinza-claro);font-size:0.75rem;margin-top:4px;">Verifique sua API Key em Configurações.</p>`;
+        }
+    }
+}
+
+function salvarDiagnostico() {
+    const txt = document.getElementById('diagnosticoTexto').value.trim();
+    appState.historico.unshift({ maquina:'Diagnóstico IA', servico: txt, data: new Date().toISOString().split('T')[0], pecas:'Verificar', custo:0 });
+    salvarEstado();
+    mostrarToast('💾 Salvo no histórico!');
+}
+
+// ==================== VOZ ====================
+let recognition = null, isListening = false;
+function toggleVoice() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { mostrarToast('⚠️ Voz não suportada neste navegador'); return; }
+    if (!recognition) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SR(); recognition.lang = 'pt-BR'; recognition.interimResults = false;
+        recognition.onresult = e => { document.getElementById('diagnosticoTexto').value = e.results[0][0].transcript; stopVoice(); analisarDiagnostico(); };
+        recognition.onerror = () => { stopVoice(); mostrarToast('⚠️ Erro ao capturar voz'); };
+        recognition.onend   = () => stopVoice();
+    }
+    if (isListening) { recognition.stop(); stopVoice(); }
+    else { recognition.start(); document.getElementById('btnVoice').classList.add('listening'); isListening = true; mostrarToast('🎤 Fale agora...'); }
+}
+function stopVoice() { document.getElementById('btnVoice').classList.remove('listening'); isListening = false; }
+
+// ==================== BASE DE CONHECIMENTO ====================
+function renderizarBase() {
+    const busca = (document.getElementById('buscaBase')?.value||'').toLowerCase();
+    let arr = appState.baseConhecimento;
+    if (busca) arr = arr.filter(e =>
+        e.sintomas.toLowerCase().includes(busca) ||
+        e.categoria.toLowerCase().includes(busca) ||
+        (e.maquina && e.maquina.toLowerCase().includes(busca))
+    );
+    document.getElementById('listaBase').innerHTML = arr.map((e) => {
+        // FIX 3: usar índice original do array principal
+        const i = appState.baseConhecimento.indexOf(e);
+        return `<div class="list-item" onclick="abrirModalBase(${i})">
+            <div class="list-icon icon-trator">📚</div>
+            <div class="list-info">
+                <div class="list-name">${e.categoria}</div>
+                <div class="list-detail">${e.sintomas}</div>
+            </div>
+            <button class="delete-btn" onclick="event.stopPropagation();deletarBase(${i})">🗑️</button>
+        </div>`;
+    }).join('');
+}
+function abrirModalBase(i=-1) {
+    document.getElementById('modalBase').classList.add('show');
+    if (i>=0) {
+        const e = appState.baseConhecimento[i];
+        document.getElementById('baseSintomas').value  = e.sintomas;
+        document.getElementById('baseMaquina').value   = e.maquina||'';
+        document.getElementById('baseCategoria').value = e.categoria||'';
+        document.getElementById('baseCausas').value    = e.causas.join('|');
+        document.getElementById('baseProbs').value     = e.probs.join('|');
+        document.getElementById('baseSolucoes').value  = e.solucoes.join('|');
+        document.getElementById('basePecas').value     = e.pecas.join('|');
+        document.getElementById('baseEditIndex').value = i;
+    } else {
+        ['baseSintomas','baseMaquina','baseCategoria','baseCausas','baseProbs','baseSolucoes','basePecas'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('baseEditIndex').value = '-1';
+    }
+}
+function salvarBase() {
+    const sintomas = document.getElementById('baseSintomas').value.trim();
+    if (!sintomas) { mostrarToast('⚠️ Informe os sintomas'); return; }
+    const obj = {
+        sintomas,
+        maquina:   document.getElementById('baseMaquina').value.trim(),
+        categoria: document.getElementById('baseCategoria').value.trim(),
+        causas:    document.getElementById('baseCausas').value.split('|').map(s=>s.trim()).filter(Boolean),
+        probs:     document.getElementById('baseProbs').value.split('|').map(s=>s.trim()).filter(Boolean),
+        solucoes:  document.getElementById('baseSolucoes').value.split('|').map(s=>s.trim()).filter(Boolean),
+        pecas:     document.getElementById('basePecas').value.split('|').map(s=>s.trim()).filter(Boolean)
+    };
+    const ei = parseInt(document.getElementById('baseEditIndex').value);
+    if (ei>=0) appState.baseConhecimento[ei] = obj; else appState.baseConhecimento.push(obj);
+    salvarEstado(); fecharModal('modalBase'); renderizarBase(); mostrarToast('✅ Base atualizada!');
+}
+function deletarBase(i) { if (confirm('Remover este registro da base?')) { appState.baseConhecimento.splice(i,1); salvarEstado(); renderizarBase(); } }
+
+// ==================== CRUD MÁQUINAS (FIX 3: data-index para índice correto) ====================
+let filtroMaquinaAtual = 'todos';
+function renderizarMaquinas(filtro) {
+    if (filtro !== undefined) filtroMaquinaAtual = filtro;
+    let arr = appState.maquinas;
+    if (filtroMaquinaAtual !== 'todos') arr = arr.filter(m => m.categoria === filtroMaquinaAtual);
+
+    document.getElementById('listaMaquinas').innerHTML = arr.map(m => {
+        // FIX 3: usar indexOf no array original para garantir o índice certo após filtro
+        const i = appState.maquinas.indexOf(m);
+        return `<div class="list-item" onclick="abrirModalMaquina(${i})">
+            <div class="list-icon icon-trator">🚜</div>
+            <div class="list-info">
+                <div class="list-name">${m.marca} ${m.modelo}</div>
+                <div class="list-detail">Ano ${m.ano} • ${m.horas}h • ${m.proprietario}</div>
+            </div>
+            <button class="delete-btn" onclick="event.stopPropagation();deletarMaquina(${i})">🗑️</button>
+        </div>`;
+    }).join('');
+}
+function filtrarMaquinas(f) { renderizarMaquinas(f); }
+function deletarMaquina(i) {
+    if (confirm('Remover esta máquina?')) { appState.maquinas.splice(i,1); salvarEstado(); renderizarMaquinas(); }
+}
+function abrirModalMaquina(i=-1) {
+    document.getElementById('modalMaquina').classList.add('show');
+    if (i>=0) {
+        const m = appState.maquinas[i];
+        document.getElementById('maqMarca').value        = m.marca;
+        document.getElementById('maqModelo').value       = m.modelo;
+        document.getElementById('maqAno').value          = m.ano;
+        document.getElementById('maqHoras').value        = m.horas;
+        document.getElementById('maqCategoria').value    = m.categoria;
+        document.getElementById('maqProprietario').value = m.proprietario;
+        document.getElementById('maqEditIndex').value    = i;
+    } else {
+        ['maqMarca','maqModelo','maqAno','maqHoras','maqProprietario'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('maqCategoria').value = 'trator';
+        document.getElementById('maqEditIndex').value = '-1';
+    }
+}
+function salvarMaquina() {
+    const marca  = document.getElementById('maqMarca').value.trim();
+    const modelo = document.getElementById('maqModelo').value.trim();
+    if (!marca || !modelo) { mostrarToast('⚠️ Preencha marca e modelo'); return; }
+    const obj = {
+        marca, modelo,
+        ano:          parseInt(document.getElementById('maqAno').value)||new Date().getFullYear(),
+        horas:        parseInt(document.getElementById('maqHoras').value)||0,
+        categoria:    document.getElementById('maqCategoria').value,
+        proprietario: document.getElementById('maqProprietario').value.trim(),
+        id: Date.now(),
+        ultimaManutencao: null,
+        ultimaRevisaoHoras: 0
+    };
+    const ei = parseInt(document.getElementById('maqEditIndex').value);
+    if (ei>=0) {
+        obj.id                 = appState.maquinas[ei].id;
+        obj.ultimaManutencao   = appState.maquinas[ei].ultimaManutencao;
+        obj.ultimaRevisaoHoras = appState.maquinas[ei].ultimaRevisaoHoras || 0;
+        appState.maquinas[ei]  = obj;
+    } else {
+        appState.maquinas.push(obj);
+    }
+    salvarEstado(); fecharModal('modalMaquina'); renderizarMaquinas(); mostrarToast('✅ Máquina salva!');
+}
+
+// ==================== HISTÓRICO ====================
+function renderizarHistorico() {
+    if (!appState.historico.length) {
+        document.getElementById('listaHistorico').innerHTML = '<p style="color:var(--cinza-claro);text-align:center;padding:20px;">Nenhuma manutenção registrada.</p>';
+        return;
+    }
+    document.getElementById('listaHistorico').innerHTML = appState.historico.map((h,i) =>
+        `<div class="card">
+            <div class="card-header">
+                <span class="card-title">🔧 ${h.maquina}</span>
+                <span class="card-badge badge-info">${h.data}</span>
+            </div>
+            <div class="card-text">${h.servico}</div>
+            <div class="card-text">Peças: ${h.pecas||'N/A'}</div>
+            <div class="card-text" style="color:var(--amarelo-claro);">R$ ${(h.custo||0).toFixed(2)}</div>
+            <button class="delete-btn" style="position:absolute;top:8px;right:8px;" onclick="deletarHistorico(${i})">🗑️</button>
+        </div>`
+    ).join('');
+}
+function deletarHistorico(i) { if (confirm('Apagar registro?')) { appState.historico.splice(i,1); salvarEstado(); renderizarHistorico(); } }
+
+// ==================== RECIBO ====================
+function prepararRecibo() {
+    document.getElementById('recCliente').innerHTML = appState.clientes.length
+        ? appState.clientes.map(c => `<option>${c.nome}</option>`).join('')
+        : '<option>— Sem clientes —</option>';
+    document.getElementById('recMaquina').innerHTML = '<option value="">— Nenhuma —</option>' +
+        appState.maquinas.map(m => `<option>${m.marca} ${m.modelo}</option>`).join('');
+    document.getElementById('recData').value = new Date().toISOString().split('T')[0];
+}
+let ultimoPDF = null;
+let ultimoNomeArquivo = 'recibo.pdf';
+
+function gerarNomeArquivo(cliente, data) {
+    // Gera nome legível: Recibo_JoaoSilva_15-01-2025.pdf
+    const nomeCliente = (cliente || 'Cliente').replace(/[^a-zA-ZÀ-ú0-9 ]/g,'').trim().replace(/\s+/g,'_');
+    const dataFmt = data ? data.split('-').reverse().join('-') : new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
+    return `Recibo_${nomeCliente}_${dataFmt}.pdf`;
+}
+
+function gerarRecibo() {
+    const cliente = document.getElementById('recCliente').value;
+    const data    = document.getElementById('recData').value;
+    const desc    = document.getElementById('recDescricao').value.trim();
+    const valor   = parseFloat(document.getElementById('recValor').value)||0;
+    const pecas   = document.getElementById('recPecas').value.trim();
+    const maquina = document.getElementById('recMaquina').value;
+    if (!cliente || !desc || valor<=0) { mostrarToast('⚠️ Preencha cliente, serviço e valor'); return; }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Cabeçalho
+    doc.setFillColor(13, 40, 24);
+    doc.rect(0, 0, 210, 38, 'F');
+    doc.setFontSize(20); doc.setTextColor(245, 166, 35);
+    doc.text('MECÂNICO RURAL IA', 105, 16, null, null, 'center');
+    doc.setFontSize(10); doc.setTextColor(180, 230, 200);
+    doc.text('Recibo de Prestação de Serviço', 105, 26, null, null, 'center');
+    doc.setFontSize(8); doc.setTextColor(140, 180, 160);
+    doc.text('Mecânico Ademir Queiroz — Especialista em Máquinas Agrícolas', 105, 33, null, null, 'center');
+
+    // Corpo
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(10);
+    let y = 50;
+    const linha = (label, valor) => { doc.setFont(undefined,'bold'); doc.text(label, 20, y); doc.setFont(undefined,'normal'); doc.text(String(valor), 70, y); y += 9; };
+    linha('Data:', data.split('-').reverse().join('/'));
+    linha('Cliente:', cliente);
+    if (maquina) linha('Máquina:', maquina);
+    linha('Serviço:', desc.length > 80 ? desc.substring(0,77)+'...' : desc);
+    if (pecas) linha('Peças/Mat.:', pecas);
+    y += 4;
+    // Linha divisória
+    doc.setDrawColor(200,200,200); doc.setLineWidth(0.4); doc.line(20, y, 190, y); y += 10;
+    // Valor em destaque
+    doc.setFillColor(245, 246, 230);
+    doc.roundedRect(20, y-4, 170, 16, 3, 3, 'F');
+    doc.setFontSize(13); doc.setFont(undefined,'bold'); doc.setTextColor(30,30,30);
+    doc.text(`VALOR TOTAL: R$ ${valor.toFixed(2)}`, 105, y+6, null, null, 'center');
+    y += 26;
+    // Rodapé assinatura
+    doc.setFontSize(10); doc.setFont(undefined,'normal'); doc.setTextColor(80,80,80);
+    doc.text('Assinatura do Mecânico: ___________________________', 20, y);
+    doc.setFontSize(7); doc.setTextColor(160,160,160);
+    doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')} — Mecânico Rural IA`, 105, 285, null, null, 'center');
+
+    ultimoPDF = doc;
+    ultimoNomeArquivo = gerarNomeArquivo(cliente, data);
+
+    // Salvar imediatamente no dispositivo
+    salvarPDFNoDispositivo();
+}
+
+function salvarPDFNoDispositivo() {
+    if (!ultimoPDF) return;
+    const nomeArquivo = ultimoNomeArquivo;
+    const blob = ultimoPDF.output('blob');
+
+    // Detecta iOS (Safari/WebKit)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+
+    if (isIOS) {
+        // iOS: abre PDF em nova aba — usuário usa o botão Compartilhar do Safari para salvar em Arquivos
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = nomeArquivo; a.target = '_blank';
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        mostrarBannerSalvo(nomeArquivo, 'iOS');
+    } else {
+        // Android / Desktop: download direto para pasta Downloads
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nomeArquivo;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        mostrarBannerSalvo(nomeArquivo, 'android');
+    }
+}
+
+function mostrarBannerSalvo(nomeArquivo, plataforma) {
+    document.getElementById('reciboNomeArquivo').textContent = '📄 ' + nomeArquivo;
+    const instrucao = plataforma === 'iOS'
+        ? '📂 Abra o app Arquivos > Na Minha iPhone > Downloads'
+        : '📂 Abra Arquivos > Downloads (ou Meus Arquivos > Download)';
+    document.getElementById('reciboInstrucao').textContent = instrucao;
+    document.getElementById('reciboAcoes').style.display = 'block';
+    mostrarToast('💾 PDF salvo! Verifique sua pasta Downloads.');
+}
+
+function salvarNovamente() { salvarPDFNoDispositivo(); }
+
+async function compartilharRecibo() {
+    if (!ultimoPDF) return;
+    const blob = ultimoPDF.output('blob');
+    const file = new File([blob], ultimoNomeArquivo, {type:'application/pdf'});
+    if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+        try {
+            await navigator.share({ title: 'Recibo', text: 'Recibo gerado pelo Mecânico Rural IA', files: [file] });
+            mostrarToast('📤 Compartilhado com sucesso!');
+        } catch(e) {
+            if (e.name !== 'AbortError') salvarPDFNoDispositivo();
+        }
+    } else {
+        salvarPDFNoDispositivo();
+    }
+}
+
+// ==================== PEÇAS ====================
+function renderizarPecas(busca='') {
+    let arr = appState.pecas;
+    if (busca) {
+        const b = busca.toLowerCase();
+        arr = arr.filter(p =>
+            (p.codigo||'').toLowerCase().includes(b) || (p.nome||'').toLowerCase().includes(b) ||
+            (p.tipo||'').toLowerCase().includes(b)   || (p.modelo||'').toLowerCase().includes(b) ||
+            (p.localCompra||'').toLowerCase().includes(b)
+        );
+    }
+    document.getElementById('listaPecas').innerHTML = arr.map(p => {
+        const idx = appState.pecas.indexOf(p);
+        return `<div class="list-item" onclick="abrirModalPeca(${idx})">
+            <div class="list-icon icon-trator">🔩</div>
+            <div class="list-info">
+                <div class="list-name">${p.nome} <span style="color:var(--amarelo);">${p.codigo}</span></div>
+                <div class="list-detail">Tipo: ${p.tipo} • Modelo: ${p.modelo}</div>
+                <div style="color:var(--amarelo-claro);font-weight:700;font-size:0.82rem;">R$ ${(p.preco||0).toFixed(2)}</div>
+                <div class="list-detail">🏪 ${p.localCompra||'N/A'}</div>
+            </div>
+            <button class="delete-btn" onclick="event.stopPropagation();deletarPeca(${idx})">🗑️</button>
+        </div>`;
+    }).join('');
+}
+function filtrarPecas() { renderizarPecas(document.getElementById('buscaPeca').value); }
+function abrirModalPeca(i=-1) {
+    document.getElementById('modalPeca').classList.add('show');
+    if (i>=0) {
+        const p = appState.pecas[i];
+        document.getElementById('pecaCodigo').value  = p.codigo;
+        document.getElementById('pecaNome').value    = p.nome;
+        document.getElementById('pecaTipo').value    = p.tipo;
+        document.getElementById('pecaModelo').value  = p.modelo;
+        document.getElementById('pecaPreco').value   = p.preco;
+        document.getElementById('pecaLocal').value   = p.localCompra||'';
+        document.getElementById('pecaEditIndex').value = i;
+    } else {
+        ['pecaCodigo','pecaNome','pecaTipo','pecaModelo','pecaPreco','pecaLocal'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('pecaEditIndex').value = '-1';
+    }
+}
+function salvarPeca() {
+    const cod  = document.getElementById('pecaCodigo').value.trim();
+    const nome = document.getElementById('pecaNome').value.trim();
+    if (!cod||!nome) { mostrarToast('⚠️ Código e nome são obrigatórios'); return; }
+    const obj = { codigo:cod, nome, tipo:document.getElementById('pecaTipo').value.trim(), modelo:document.getElementById('pecaModelo').value.trim(), preco:parseFloat(document.getElementById('pecaPreco').value)||0, localCompra:document.getElementById('pecaLocal').value.trim() };
+    const ei = parseInt(document.getElementById('pecaEditIndex').value);
+    if (ei>=0) appState.pecas[ei] = obj; else appState.pecas.push(obj);
+    salvarEstado(); fecharModal('modalPeca'); renderizarPecas(); mostrarToast('✅ Peça salva!');
+}
+function deletarPeca(i) { if (confirm('Remover esta peça?')) { appState.pecas.splice(i,1); salvarEstado(); renderizarPecas(); } }
+
+// ==================== ALERTAS (FIX 4: lógica de horas corrigida) ====================
+const INTERVALO_DIAS_MANUTENCAO = 90;   // dias sem manutenção → alerta
+const INTERVALO_HORAS_REVISAO   = 500;  // horas rodadas desde última revisão → alerta
+
+function gerarAlertas() {
+    const agora = new Date();
+    const alertas = [];
+
+    appState.maquinas.forEach((m, i) => {
+        // Alerta por DIAS sem manutenção
+        let diasSemManutencao = 999;
+        if (m.ultimaManutencao) {
+            diasSemManutencao = Math.floor((agora - new Date(m.ultimaManutencao + 'T00:00:00')) / 86400000);
+        }
+        if (diasSemManutencao > INTERVALO_DIAS_MANUTENCAO) {
+            alertas.push({
+                maquina: `${m.marca} ${m.modelo}`,
+                tipo: `Troca de óleo / Revisão geral`,
+                detalhe: `${diasSemManutencao} dias sem manutenção registrada`,
+                urgencia: diasSemManutencao > 180 ? 'alta' : 'media',
+                maquinaIndex: i,
+                tipoAlerta: 'dias'
+            });
+        }
+
+        // FIX 4: alerta por HORAS — dispara quando acumular 500h desde a última revisão
+        const ultimaRevisaoHoras = m.ultimaRevisaoHoras || 0;
+        const horasDesdeRevisao  = (m.horas || 0) - ultimaRevisaoHoras;
+        if (horasDesdeRevisao >= INTERVALO_HORAS_REVISAO) {
+            alertas.push({
+                maquina: `${m.marca} ${m.modelo}`,
+                tipo: 'Revisão preventiva por horímetro',
+                detalhe: `${horasDesdeRevisao}h rodadas desde a última revisão (total: ${m.horas}h)`,
+                urgencia: horasDesdeRevisao >= 1000 ? 'alta' : 'media',
+                maquinaIndex: i,
+                tipoAlerta: 'horas'
+            });
+        }
+    });
+    return alertas;
+}
+
+function renderizarAlertas() {
+    const lista = gerarAlertas();
+    if (!lista.length) {
+        document.getElementById('listaAlertas').innerHTML = '<div style="text-align:center;padding:30px;color:var(--cinza-claro);">✅ Nenhuma revisão pendente!</div>';
+        return;
+    }
+    document.getElementById('listaAlertas').innerHTML = lista.map(a =>
+        `<div class="card">
+            <div class="card-header">
+                <span class="card-title">⚠️ ${a.maquina}</span>
+                <span class="card-badge badge-${a.urgencia}">${a.urgencia.toUpperCase()}</span>
+            </div>
+            <div class="card-text" style="font-weight:600;color:#fff;">${a.tipo}</div>
+            <div class="card-text">${a.detalhe}</div>
+            <button class="btn btn-success btn-xs" style="margin-top:10px;"
+                onclick="concluirAlerta(${a.maquinaIndex}, '${a.tipoAlerta}')">✅ Marcar como feito</button>
+        </div>`
+    ).join('');
+}
+
+function concluirAlerta(i, tipoAlerta) {
+    if (i < 0 || i >= appState.maquinas.length) return;
+    const hoje = new Date().toISOString().split('T')[0];
+    if (tipoAlerta === 'dias') {
+        appState.maquinas[i].ultimaManutencao = hoje;
+    } else if (tipoAlerta === 'horas') {
+        // FIX 4: salva as horas atuais como marco da última revisão
+        appState.maquinas[i].ultimaRevisaoHoras = appState.maquinas[i].horas || 0;
+        appState.maquinas[i].ultimaManutencao   = hoje;
+    }
+    salvarEstado();
+    renderizarAlertas();
+    mostrarToast('✅ Revisão registrada!');
+}
+
+// ==================== CLIENTES ====================
+function renderizarClientes() {
+    document.getElementById('listaClientes').innerHTML = appState.clientes.length
+        ? appState.clientes.map((c,i) =>
+            `<div class="list-item" onclick="abrirModalCliente(${i})">
+                <div class="list-icon icon-pulverizador">👨‍🌾</div>
+                <div class="list-info">
+                    <div class="list-name">${c.nome}</div>
+                    <div class="list-detail">🏠 ${c.propriedade}</div>
+                    <div class="list-detail">📞 ${c.telefone}</div>
+                </div>
+                <button class="delete-btn" onclick="event.stopPropagation();deletarCliente(${i})">🗑️</button>
+            </div>`).join('')
+        : '<p style="color:var(--cinza-claro);text-align:center;padding:20px;">Nenhum cliente cadastrado.</p>';
+}
+function abrirModalCliente(i=-1) {
+    document.getElementById('modalCliente').classList.add('show');
+    if (i>=0) {
+        const c = appState.clientes[i];
+        document.getElementById('cliNome').value         = c.nome;
+        document.getElementById('cliPropriedade').value  = c.propriedade;
+        document.getElementById('cliTelefone').value     = c.telefone;
+        document.getElementById('cliLocalizacao').value  = c.localizacao;
+        document.getElementById('cliEditIndex').value    = i;
+    } else {
+        ['cliNome','cliPropriedade','cliTelefone','cliLocalizacao'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('cliEditIndex').value = '-1';
+    }
+}
+function salvarCliente() {
+    const n = document.getElementById('cliNome').value.trim();
+    if (!n) { mostrarToast('⚠️ Nome é obrigatório'); return; }
+    const obj = { nome:n, propriedade:document.getElementById('cliPropriedade').value.trim(), telefone:document.getElementById('cliTelefone').value.trim(), localizacao:document.getElementById('cliLocalizacao').value.trim() };
+    const ei = parseInt(document.getElementById('cliEditIndex').value);
+    if (ei>=0) appState.clientes[ei] = obj; else appState.clientes.push(obj);
+    salvarEstado(); fecharModal('modalCliente'); renderizarClientes(); mostrarToast('✅ Cliente salvo!');
+}
+function deletarCliente(i) { if (confirm('Remover este cliente?')) { appState.clientes.splice(i,1); salvarEstado(); renderizarClientes(); } }
+
+// ==================== AGENDA ====================
+function renderizarAgenda() {
+    const pendentes  = appState.agenda.filter(a=>a.status==='pendente').sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+    const concluidos = appState.agenda.filter(a=>a.status==='concluido').sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
+    let h = '';
+    if (pendentes.length) {
+        h += '<div class="section-title">📅 Pendentes</div>';
+        pendentes.forEach(a => {
+            const i = appState.agenda.indexOf(a);
+            h += `<div class="card">
+                <div class="card-header">
+                    <span class="card-title">👨‍🌾 ${a.cliente}</span>
+                    <span class="card-badge badge-pendente">PENDENTE</span>
+                </div>
+                <div class="card-text">📆 ${a.data.split('-').reverse().join('/')} às ${a.hora}</div>
+                <div class="card-text">🚜 ${a.maquina||'N/A'}</div>
+                ${a.observacoes?`<div class="card-text">📝 ${a.observacoes}</div>`:''}
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="btn btn-success btn-xs" onclick="concluirAgendamento(${i})">✅ Concluir</button>
+                    <button class="btn btn-danger  btn-xs" onclick="deletarAgendamento(${i})">🗑️ Apagar</button>
+                </div>
+            </div>`;
+        });
+    }
+    if (concluidos.length) {
+        h += '<div class="section-title">✅ Concluídos</div>';
+        concluidos.slice(0,5).forEach(a => {
+            h += `<div class="card" style="opacity:0.6;">
+                <div class="card-header">
+                    <span class="card-title">👨‍🌾 ${a.cliente}</span>
+                    <span class="card-badge badge-success">CONCLUÍDO</span>
+                </div>
+                <div class="card-text">📆 ${a.data.split('-').reverse().join('/')} às ${a.hora}</div>
+            </div>`;
+        });
+    }
+    document.getElementById('listaAgenda').innerHTML = h || '<p style="color:var(--cinza-claro);text-align:center;padding:20px;">Nenhum agendamento.</p>';
+}
+function abrirModalAgendamento(i=-1) {
+    document.getElementById('modalAgendamento').classList.add('show');
+    document.getElementById('agdCliente').innerHTML = appState.clientes.length
+        ? appState.clientes.map(c=>`<option>${c.nome}</option>`).join('')
+        : '<option>— Cadastre clientes primeiro —</option>';
+    document.getElementById('agdMaquina').innerHTML = '<option value="">— Nenhuma —</option>' +
+        appState.maquinas.map(m=>`<option>${m.marca} ${m.modelo}</option>`).join('');
+    if (i>=0) {
+        const a = appState.agenda[i];
+        document.getElementById('agdData').value        = a.data;
+        document.getElementById('agdHora').value        = a.hora;
+        document.getElementById('agdCliente').value     = a.cliente;
+        document.getElementById('agdMaquina').value     = a.maquina||'';
+        document.getElementById('agdObservacoes').value = a.observacoes||'';
+        document.getElementById('agdEditIndex').value   = i;
+    } else {
+        document.getElementById('agdData').value        = new Date().toISOString().split('T')[0];
+        document.getElementById('agdHora').value        = '08:00';
+        document.getElementById('agdObservacoes').value = '';
+        document.getElementById('agdEditIndex').value   = '-1';
+    }
+}
+function salvarAgendamento() {
+    const obj = {
+        id:           Date.now(),
+        data:         document.getElementById('agdData').value,
+        hora:         document.getElementById('agdHora').value,
+        cliente:      document.getElementById('agdCliente').value,
+        maquina:      document.getElementById('agdMaquina').value,
+        observacoes:  document.getElementById('agdObservacoes').value.trim(),
+        status:       'pendente'
+    };
+    if (!obj.data || !obj.cliente) { mostrarToast('⚠️ Preencha data e cliente'); return; }
+    const ei = parseInt(document.getElementById('agdEditIndex').value);
+    if (ei>=0) { obj.id = appState.agenda[ei].id; obj.status = appState.agenda[ei].status; appState.agenda[ei] = obj; }
+    else appState.agenda.push(obj);
+    salvarEstado(); fecharModal('modalAgendamento'); renderizarAgenda(); mostrarToast('✅ Agendado!');
+}
+function concluirAgendamento(i) { if (confirm('Marcar como concluído?')) { appState.agenda[i].status='concluido'; salvarEstado(); renderizarAgenda(); } }
+function deletarAgendamento(i) { if (confirm('Apagar agendamento?')) { appState.agenda.splice(i,1); salvarEstado(); renderizarAgenda(); } }
+
+// ==================== CONFIG ====================
+function salvarApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key) { mostrarToast('⚠️ Cole sua chave antes de salvar'); return; }
+    appState.apiKey = key;
+    salvarEstado();
+    atualizarStatusIA(true);
+    mostrarToast('🔑 Chave salva! IA Gemini ativada.');
+}
+function removerApiKey() {
+    appState.apiKey = '';
+    document.getElementById('apiKeyInput').value = '';
+    salvarEstado();
+    atualizarStatusIA(false);
+    mostrarToast('🗑️ Chave removida.');
+}
+async function testarApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim() || appState.apiKey;
+    if (!key) { mostrarToast('⚠️ Insira a chave primeiro'); return; }
+    mostrarToast('🔌 Testando conexão...');
+    try {
+        const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,
+            { method:'POST', headers:{'Content-Type':'application/json'},
+              body: JSON.stringify({ contents:[{parts:[{text:'Responda apenas: OK'}]}] }) }
+        );
+        if (resp.ok) { mostrarToast('✅ API Key válida! Gemini conectado.', '#6d28d9'); }
+        else { const e = await resp.json(); mostrarToast('❌ Chave inválida: ' + (e.error?.message||resp.status), '#dc2626'); }
+    } catch(e) { mostrarToast('❌ Erro de conexão', '#dc2626'); }
+}
+function limparDados() {
+    if (confirm('⚠️ ATENÇÃO: Isso apagará TODOS os dados do app. Continuar?')) {
+        localStorage.removeItem(STATE_KEY);
+        appState = { maquinas:[], historico:[], clientes:[], agenda:[], pecas:[], baseConhecimento:[], apiKey:'' };
+        carregarEstado();
+        navigateTo('dashboard');
+        mostrarToast('🗑️ Dados resetados.');
+    }
+}
+
+// ==================== INIT ====================
+function init() {
+    carregarEstado();
+    navigateTo('dashboard');
+    // fechar modal ao clicar fora
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+        m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('show'); });
+    });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
